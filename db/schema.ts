@@ -45,7 +45,7 @@ export const patients = pgTable("patients", {
 
   name: varchar("name", { length: 255 }).notNull(),
 
-  phone: varchar("phone", { length: 20 })
+  phone: varchar("phone", { length: 10 })
     .notNull()
     .unique(),
 
@@ -75,6 +75,10 @@ export const patients = pgTable("patients", {
   whatsappOptOut: boolean("whatsapp_opt_out")
     .notNull()
     .default(false),
+
+  isArchived: boolean("is_archived")
+  .notNull()
+  .default(false),
 
   createdAt: timestamp("created_at", {
     withTimezone: true,

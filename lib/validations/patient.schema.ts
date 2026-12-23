@@ -27,28 +27,18 @@ const medicalConditionValues = [
 
 export const createPatientSchema = z.object({
   name: z.string().trim().min(2).max(255),
-
   phone: z.string().regex(/^\d{10}$/, "Enter a valid 10-digit phone number"),
-
   email: z.email().nullable().optional(),
-
   gender: z.enum(genderValues),
-
   birthdate: z.iso.date().nullable().optional(),
-
   bloodGroup: z.enum(bloodGroupValues).nullable().optional(),
-
-  locality: z.string().max(255).nullable().optional(),
-
+  locality: z.string().trim().max(255).nullable().optional(),
   medicalNotes: z.string().nullable().optional(),
-
   allergies: z.string().nullable().optional(),
-
   medicalHistory: z.array(z.enum(medicalConditionValues)).optional(),
-
   currentMeds: z.string().nullable().optional(),
-
   whatsappOptOut: z.boolean().optional(),
+  isArchived: z.boolean().optional(),
 });
 
 export const updatePatientSchema = createPatientSchema
@@ -57,10 +47,7 @@ export const updatePatientSchema = createPatientSchema
     message: "At least one field must be provided",
   });
 
-export type CreatePatientInput = z.infer<
-  typeof createPatientSchema
->;
+export const patientIdSchema = z.string().uuid();
 
-export type UpdatePatientInput = z.infer<
-  typeof updatePatientSchema
->;
+export type CreatePatientInput = z.infer<typeof createPatientSchema>;
+export type UpdatePatientInput = z.infer<typeof updatePatientSchema>;

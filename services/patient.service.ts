@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm";
 
 import { db } from "@/db";
-import { patients } from "@/db/schema";
+import { patients } from "@/db/schema/patient";
 import { CreatePatientInput, UpdatePatientInput } from "@/lib/validations/patient.schema";
 
 interface GetPatientsParams {

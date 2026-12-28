@@ -8,6 +8,7 @@ import {
   gte,
   lte,
   count,
+  sql,
 } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -22,7 +23,8 @@ import type {
   CreateAppointmentInput,
   UpdateAppointmentInput,
 } from "@/lib/validations/appointment.schema";
-import { assertFutureAppointment } from "@/lib/appointment-time";
+import { assertAppointmentTimeReached, assertFutureAppointment } from "@/lib/appointment-time";
+import { AppointmentStatus, assertValidStatusTransition } from "@/lib/appointment-status";
 
 export async function createAppointment(
   data: CreateAppointmentInput
@@ -296,7 +298,6 @@ export async function getAppointmentById(id: string) {
   const [appointment] = await db
     .select({
       id: appointments.id,
-      patientId: appointments.patientId,
       appointmentDate: appointments.appointmentDate,
       appointmentTime: appointments.appointmentTime,
       status: appointments.status,
@@ -311,7 +312,6 @@ export async function getAppointmentById(id: string) {
         id: patients.id,
         name: patients.name,
         phone: patients.phone,
-        email: patients.email,
       },
     })
     .from(appointments)
@@ -319,12 +319,13 @@ export async function getAppointmentById(id: string) {
       patients,
       eq(appointments.patientId, patients.id)
     )
-    .where(eq(appointments.id, id))
-    .limit(1);
+    .where(eq(appointments.id, id));
 
-  if (!appointment) return null;
+  if (!appointment) {
+    return null;
+  }
 
-  const selectedTreatments = await db
+  const appointmentTreatmentList = await db
     .select({
       id: treatments.id,
       name: treatments.name,
@@ -335,16 +336,123 @@ export async function getAppointmentById(id: string) {
       treatments,
       eq(appointmentTreatments.treatmentId, treatments.id)
     )
-    .where(
-      eq(appointmentTreatments.appointmentId, id)
-    );
+    .where(eq(appointmentTreatments.appointmentId, id));
 
   return {
     ...appointment,
-    treatments: selectedTreatments,
+    treatments: appointmentTreatmentList,
   };
 }
 
+export async function rescheduleAppointment(
+  id: string,
+  appointmentDate: string,
+  appointmentTime: string
+) {
+  // Check whether the new date and time are valid
+  assertFutureAppointment(
+    appointmentDate,
+    appointmentTime
+  );
+
+  const [existingAppointment] = await db
+    .select()
+    .from(appointments)
+    .where(eq(appointments.id, id));
+
+  if (!existingAppointment) {
+    throw new Error("APPOINTMENT_NOT_FOUND");
+  }
+
+  // Only scheduled appointments can be rescheduled
+  if (existingAppointment.status !== "SCHEDULED") {
+    throw new Error("APPOINTMENT_NOT_RESCHEDULABLE");
+  }
+
+  const [updatedAppointment] = await db
+    .update(appointments)
+    .set({
+      appointmentDate,
+      appointmentTime,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(appointments.id, id),
+        eq(appointments.status, "SCHEDULED")
+      )
+    )
+    .returning();
+
+  if (!updatedAppointment) {
+    throw new Error("APPOINTMENT_NOT_RESCHEDULABLE");
+  }
+
+  return updatedAppointment;
+}
+
+
+
+export async function updateAppointmentStatus(
+  id: string,
+  newStatus: AppointmentStatus,
+  cancellationReason?: string
+) {
+  const [existingAppointment] = await db
+    .select()
+    .from(appointments)
+    .where(eq(appointments.id, id));
+
+  if (!existingAppointment) {
+    throw new Error("APPOINTMENT_NOT_FOUND");
+  }
+
+  assertValidStatusTransition(
+    existingAppointment.status,
+    newStatus
+  );
+
+  // Completed and no-show appointments must not
+  // be moved into the past-status bucket prematurely.
+  if (
+    newStatus === "COMPLETED" ||
+    newStatus === "NO_SHOW"
+  ) {
+    assertAppointmentTimeReached(
+      existingAppointment.appointmentDate,
+      existingAppointment.appointmentTime
+    );
+  }
+
+  const [updatedAppointment] = await db
+    .update(appointments)
+    .set({
+      status: newStatus,
+      cancellationReason:
+        newStatus === "CANCELLED"
+          ? cancellationReason
+          : null,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(appointments.id, id),
+        eq(
+          appointments.status,
+          existingAppointment.status
+        ),
+        sql`${appointments.appointmentDate} = ${existingAppointment.appointmentDate}`,
+        sql`${appointments.appointmentTime} = ${existingAppointment.appointmentTime}`
+      )
+    )
+    .returning();
+
+  if (!updatedAppointment) {
+    throw new Error("APPOINTMENT_CHANGED");
+  }
+
+  return updatedAppointment;
+}
 
 
 
@@ -427,49 +535,6 @@ export async function updateAppointment(
   });
 }
 
-
-
-export async function updateAppointmentStatus(
-  id: string,
-  status: typeof appointments.$inferSelect.status,
-  cancellationReason?: string | null
-) {
-  const [existing] = await db
-    .select()
-    .from(appointments)
-    .where(eq(appointments.id, id))
-    .limit(1);
-
-  if (!existing) return null;
-
-  if (
-    existing.status === "CANCELLED" ||
-    existing.status === "NO_SHOW"
-  ) {
-    throw new Error("APPOINTMENT_ALREADY_FINALIZED");
-  }
-
-  if (
-    status === "CANCELLED" &&
-    !cancellationReason?.trim()
-  ) {
-    throw new Error("CANCELLATION_REASON_REQUIRED");
-  }
-
-  const [updated] = await db
-    .update(appointments)
-    .set({
-      status,
-      cancellationReason:
-        status === "CANCELLED"
-          ? cancellationReason
-          : null,
-    })
-    .where(eq(appointments.id, id))
-    .returning();
-
-  return updated ?? null;
-}
 
 
 

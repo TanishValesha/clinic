@@ -1,5 +1,8 @@
-import { createAppointmentSchema } from "@/lib/validations/appointment.schema";
-import { createAppointment, getAppointments, getAppointmentsByDate } from "@/services/appointment.service";
+import {
+  createAppointmentSchema,
+  getAppointmentsQuerySchema,
+} from "@/lib/validations/appointment.schema";
+import { createAppointment, getAppointments } from "@/services/appointment.service";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -109,17 +112,16 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const date = searchParams.get("date");
+    const query = getAppointmentsQuerySchema.parse(
+      Object.fromEntries(searchParams)
+    );
 
-    const validatedDate = z.iso.date().parse(date);
-
-    const appointments =
-      await getAppointmentsByDate(validatedDate);
+    const result = await getAppointments(query);
 
     return NextResponse.json(
       {
         success: true,
-        data: appointments,
+        ...result,
       },
       { status: 200 }
     );
@@ -128,7 +130,8 @@ export async function GET(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Valid date is required",
+          message: "Invalid appointment filters",
+          errors: error.issues,
         },
         { status: 400 }
       );

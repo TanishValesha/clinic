@@ -47,10 +47,15 @@ export async function POST(req: Request) {
 }
 
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url);
+
+    const includeInactive =
+      searchParams.get("includeInactive") === "true";
+
     const treatmentList =
-      await getAllTreatments();
+      await getAllTreatments(includeInactive);
 
     return NextResponse.json(
       {

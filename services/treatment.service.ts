@@ -19,11 +19,17 @@ export async function createTreatment(
   return treatment;
 }
 
-export async function getAllTreatments() {
+export async function getAllTreatments(
+  includeInactive = false
+) {
   return await db
     .select()
     .from(treatments)
-    .where(eq(treatments.isActive, true))
+    .where(
+      includeInactive
+        ? undefined
+        : eq(treatments.isActive, true)
+    )
     .orderBy(asc(treatments.name));
 }
 

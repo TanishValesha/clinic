@@ -35,6 +35,61 @@ export const rescheduleAppointmentSchema =
     appointmentTime: true,
   });
 
+export const updateAppointmentDetailsSchema =
+  createAppointmentSchema
+    .pick({
+      treatmentIds: true,
+      additionalNotes: true,
+    })
+    .partial()
+    .refine(
+      (data) => Object.keys(data).length > 0,
+      "Provide treatmentIds or additionalNotes"
+    );
+
+export const getAppointmentsQuerySchema = z
+  .object({
+    date: z.iso.date().optional(),
+    startDate: z.iso.date().optional(),
+    endDate: z.iso.date().optional(),
+    status: z
+      .enum([
+        "SCHEDULED",
+        "ARRIVED",
+        "COMPLETED",
+        "CANCELLED",
+        "NO_SHOW",
+      ])
+      .optional(),
+    patientId: z.string().uuid().optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    order: z.enum(["asc", "desc"]).default("asc"),
+  })
+  .refine(
+    (query) =>
+      !query.date || (!query.startDate && !query.endDate),
+    {
+      message: "Use either date or startDate/endDate, not both",
+      path: ["date"],
+    }
+  )
+  .refine(
+    (query) =>
+      !query.startDate ||
+      !query.endDate ||
+      query.startDate <= query.endDate,
+    {
+      message: "startDate must not be after endDate",
+      path: ["startDate"],
+    }
+  )
+  .transform((query) => ({
+    ...query,
+    // A single-day view should show the whole day by default
+    limit: query.limit ?? (query.date ? 100 : 10),
+  }));
+
 export const updateAppointmentStatusSchema = z.object({
   status: z.enum([
     "SCHEDULED",
@@ -59,6 +114,14 @@ export const appointmentIdSchema = z.string().uuid();
 
 export type CreateAppointmentInput = z.infer<
   typeof createAppointmentSchema
+>;
+
+export type UpdateAppointmentDetailsInput = z.infer<
+  typeof updateAppointmentDetailsSchema
+>;
+
+export type GetAppointmentsQuery = z.infer<
+  typeof getAppointmentsQuerySchema
 >;
 
 export type UpdateAppointmentStatusInput = z.infer<

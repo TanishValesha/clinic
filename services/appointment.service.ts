@@ -19,7 +19,11 @@ import {
   patients,
 } from "@/db/schema";
 
-import type { CreateAppointmentInput } from "@/lib/validations/appointment.schema";
+import type {
+  CreateAppointmentInput,
+  GetAppointmentsQuery,
+  UpdateAppointmentDetailsInput,
+} from "@/lib/validations/appointment.schema";
 import { assertAppointmentTimeReached, assertFutureAppointment } from "@/lib/appointment-time";
 import { AppointmentStatus, assertValidStatusTransition } from "@/lib/appointment-status";
 
@@ -108,27 +112,18 @@ export async function createAppointment(
 
 
 
-interface GetAppointmentsParams {
-  date?: string;
-  startDate?: string;
-  endDate?: string;
-  status?: typeof appointments.$inferSelect.status;
-  page: number;
-  limit: number;
-  order?: "asc" | "desc";
-}
-
 export async function getAppointments(
-  params: GetAppointmentsParams
+  params: GetAppointmentsQuery
 ) {
   const {
     date,
     startDate,
     endDate,
     status,
+    patientId,
     page,
     limit,
-    order = "asc",
+    order,
   } = params;
 
   const conditions = [];
@@ -153,21 +148,23 @@ export async function getAppointments(
     conditions.push(eq(appointments.status, status));
   }
 
+  if (patientId) {
+    conditions.push(eq(appointments.patientId, patientId));
+  }
+
   const whereCondition = conditions.length
     ? and(...conditions)
     : undefined;
 
-  const sortDirection =
-    order === "asc"
-      ? asc(appointments.appointmentTime)
-      : desc(appointments.appointmentTime);
+  const sortDirection = order === "asc" ? asc : desc;
 
   const offset = (page - 1) * limit;
 
-  const [data, totalResult] = await Promise.all([
+  const [appointmentList, totalResult] = await Promise.all([
     db
       .select({
         id: appointments.id,
+        patientId: appointments.patientId,
         appointmentDate: appointments.appointmentDate,
         appointmentTime: appointments.appointmentTime,
         status: appointments.status,
@@ -187,7 +184,12 @@ export async function getAppointments(
         eq(appointments.patientId, patients.id)
       )
       .where(whereCondition)
-      .orderBy(sortDirection)
+      .orderBy(
+        sortDirection(appointments.appointmentDate),
+        sortDirection(appointments.appointmentTime),
+        // Keeps pages stable when appointments share a slot
+        sortDirection(appointments.id)
+      )
       .limit(limit)
       .offset(offset),
 
@@ -199,49 +201,15 @@ export async function getAppointments(
 
   const total = Number(totalResult[0]?.total ?? 0);
 
-  return {
-    data,
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    },
+  const pagination = {
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
   };
-}
-
-export async function getAppointmentsByDate(
-  date: string
-) {
-  const appointmentList = await db
-    .select({
-      id: appointments.id,
-      patientId: appointments.patientId,
-      appointmentDate: appointments.appointmentDate,
-      appointmentTime: appointments.appointmentTime,
-      status: appointments.status,
-      additionalNotes: appointments.additionalNotes,
-      isWalkIn: appointments.isWalkIn,
-      isOnline: appointments.isOnline,
-
-      patient: {
-        id: patients.id,
-        name: patients.name,
-        phone: patients.phone,
-      },
-    })
-    .from(appointments)
-    .innerJoin(
-      patients,
-      eq(appointments.patientId, patients.id)
-    )
-    .where(
-      eq(appointments.appointmentDate, date)
-    )
-    .orderBy(asc(appointments.appointmentTime));
 
   if (appointmentList.length === 0) {
-    return [];
+    return { data: [], pagination };
   }
 
   const appointmentIds = appointmentList.map(
@@ -271,9 +239,10 @@ export async function getAppointmentsByDate(
         appointmentTreatments.appointmentId,
         appointmentIds
       )
-    );
+    )
+    .orderBy(asc(treatments.name));
 
-  return appointmentList.map((appointment) => ({
+  const data = appointmentList.map((appointment) => ({
     ...appointment,
 
     treatments: treatmentList
@@ -287,6 +256,8 @@ export async function getAppointmentsByDate(
         price: treatment.price,
       })),
   }));
+
+  return { data, pagination };
 }
 
 
@@ -386,6 +357,109 @@ export async function rescheduleAppointment(
   }
 
   return updatedAppointment;
+}
+
+
+
+export async function updateAppointmentDetails(
+  id: string,
+  data: UpdateAppointmentDetailsInput
+) {
+  const { treatmentIds, additionalNotes } = data;
+
+  await db.transaction(async (tx) => {
+    // Lock the row so its status cannot change during the edit
+    const [existingAppointment] = await tx
+      .select({ status: appointments.status })
+      .from(appointments)
+      .where(eq(appointments.id, id))
+      .for("update");
+
+    if (!existingAppointment) {
+      throw new Error("APPOINTMENT_NOT_FOUND");
+    }
+
+    if (
+      existingAppointment.status !== "SCHEDULED" &&
+      existingAppointment.status !== "ARRIVED"
+    ) {
+      throw new Error("APPOINTMENT_NOT_EDITABLE");
+    }
+
+    if (treatmentIds) {
+      const currentTreatments = await tx
+        .select({ id: appointmentTreatments.treatmentId })
+        .from(appointmentTreatments)
+        .where(eq(appointmentTreatments.appointmentId, id));
+
+      const currentIds = currentTreatments.map(
+        (treatment) => treatment.id
+      );
+
+      const addedIds = treatmentIds.filter(
+        (treatmentId) => !currentIds.includes(treatmentId)
+      );
+
+      const removedIds = currentIds.filter(
+        (treatmentId) => !treatmentIds.includes(treatmentId)
+      );
+
+      // Treatments already on the appointment are left untouched,
+      // so they keep the price they were booked at.
+      if (addedIds.length > 0) {
+        const addedTreatments = await tx
+          .select({
+            id: treatments.id,
+            price: treatments.price,
+          })
+          .from(treatments)
+          .where(
+            and(
+              inArray(treatments.id, addedIds),
+              eq(treatments.isActive, true)
+            )
+          );
+
+        if (addedTreatments.length !== addedIds.length) {
+          throw new Error("INVALID_OR_INACTIVE_TREATMENT");
+        }
+
+        await tx.insert(appointmentTreatments).values(
+          addedTreatments.map((treatment) => ({
+            appointmentId: id,
+            treatmentId: treatment.id,
+            price: treatment.price,
+          }))
+        );
+      }
+
+      if (removedIds.length > 0) {
+        await tx
+          .delete(appointmentTreatments)
+          .where(
+            and(
+              eq(appointmentTreatments.appointmentId, id),
+              inArray(
+                appointmentTreatments.treatmentId,
+                removedIds
+              )
+            )
+          );
+      }
+    }
+
+    await tx
+      .update(appointments)
+      .set({
+        ...(additionalNotes !== undefined && {
+          additionalNotes: additionalNotes || null,
+        }),
+        updatedAt: new Date(),
+      })
+      .where(eq(appointments.id, id));
+  });
+
+  return await getAppointmentById(id);
 }
 
 

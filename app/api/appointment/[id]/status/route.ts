@@ -4,18 +4,10 @@ import {
   NextResponse,
 } from "next/server";
 
-import { z } from "zod";
-
-const updateStatusSchema = z.object({
-  status: z.enum([
-    "SCHEDULED",
-    "ARRIVED",
-    "COMPLETED",
-    "NO_SHOW",
-    "CANCELLED",
-  ]),
-  cancellationReason: z.string().trim().min(1).optional(),
-});
+import {
+  appointmentIdSchema,
+  updateAppointmentStatusSchema,
+} from "@/lib/validations/appointment.schema";
 
 type RouteParams = {
   params: Promise<{
@@ -30,15 +22,33 @@ export async function PATCH(
   try {
     const { id } = await params;
 
-    const body = await req.json();
-
-    const parsed = updateStatusSchema.safeParse(body);
-
-    if (!parsed.success) {
+    if (!appointmentIdSchema.safeParse(id).success) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid request body",
+          message: "Invalid appointment ID",
+        },
+        { status: 400 }
+      );
+    }
+
+    const body = await req.json();
+
+    const parsed = updateAppointmentStatusSchema.safeParse(body);
+
+    if (!parsed.success) {
+      const missingReason = parsed.error.issues.some(
+        (issue) =>
+          issue.code === "custom" &&
+          issue.path[0] === "cancellationReason"
+      );
+
+      return NextResponse.json(
+        {
+          success: false,
+          message: missingReason
+            ? "Cancellation reason is required"
+            : "Invalid request body",
           errors: parsed.error.issues,
         },
         { status: 400 }
@@ -47,23 +57,10 @@ export async function PATCH(
 
     const { status, cancellationReason } = parsed.data;
 
-    if (
-      status === "CANCELLED" &&
-      !cancellationReason
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Cancellation reason is required",
-        },
-        { status: 400 }
-      );
-    }
-
     const appointment = await updateAppointmentStatus(
       id,
       status,
-      cancellationReason
+      cancellationReason ?? undefined
     );
 
     return NextResponse.json(

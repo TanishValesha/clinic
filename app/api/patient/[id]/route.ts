@@ -2,6 +2,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 
+import { isUniqueViolation } from "@/lib/db-error";
+
 import {
   patientIdSchema,
   updatePatientSchema,
@@ -94,12 +96,7 @@ export async function PATCH(
       );
     }
 
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505"
-    ) {
+    if (isUniqueViolation(error, "patients_phone_unique")) {
       return NextResponse.json(
         {
           success: false,

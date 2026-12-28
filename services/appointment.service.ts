@@ -19,10 +19,7 @@ import {
   patients,
 } from "@/db/schema";
 
-import type {
-  CreateAppointmentInput,
-  UpdateAppointmentInput,
-} from "@/lib/validations/appointment.schema";
+import type { CreateAppointmentInput } from "@/lib/validations/appointment.schema";
 import { assertAppointmentTimeReached, assertFutureAppointment } from "@/lib/appointment-time";
 import { AppointmentStatus, assertValidStatusTransition } from "@/lib/appointment-status";
 
@@ -453,88 +450,3 @@ export async function updateAppointmentStatus(
 
   return updatedAppointment;
 }
-
-
-
-export async function updateAppointment(
-  id: string,
-  data: UpdateAppointmentInput
-) {
-  return await db.transaction(async (tx) => {
-    const [existing] = await tx
-      .select()
-      .from(appointments)
-      .where(eq(appointments.id, id))
-      .limit(1);
-
-    if (!existing) return null;
-
-    if (
-      existing.status === "CANCELLED" ||
-      existing.status === "NO_SHOW"
-    ) {
-      throw new Error("APPOINTMENT_NOT_EDITABLE");
-    }
-
-    const {
-      treatmentIds,
-      appointmentTime,
-      ...appointmentFields
-    } = data;
-
-    if (treatmentIds) {
-      const selectedTreatments = await tx
-        .select({
-          id: treatments.id,
-          price: treatments.price,
-        })
-        .from(treatments)
-        .where(
-          and(
-            inArray(treatments.id, treatmentIds),
-            eq(treatments.isActive, true)
-          )
-        );
-
-      if (selectedTreatments.length !== treatmentIds.length) {
-        throw new Error("INVALID_OR_INACTIVE_TREATMENT");
-      }
-
-      await tx
-        .delete(appointmentTreatments)
-        .where(eq(appointmentTreatments.appointmentId, id));
-
-      await tx
-        .insert(appointmentTreatments)
-        .values(
-          selectedTreatments.map((treatment) => ({
-            appointmentId: id,
-            treatmentId: treatment.id,
-            price: treatment.price,
-          }))
-        );
-    }
-
-    const updateData = {
-      ...appointmentFields,
-      ...(appointmentTime !== undefined && {
-        appointmentTime:
-          appointmentTime.length === 5
-            ? `${appointmentTime}:00`
-            : appointmentTime,
-      }),
-    };
-
-    const [updated] = await tx
-      .update(appointments)
-      .set(updateData)
-      .where(eq(appointments.id, id))
-      .returning();
-
-    return updated;
-  });
-}
-
-
-
-

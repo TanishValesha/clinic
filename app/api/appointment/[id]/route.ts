@@ -1,4 +1,8 @@
 import { getAppointmentById, rescheduleAppointment } from "@/services/appointment.service";
+import {
+  appointmentIdSchema,
+  rescheduleAppointmentSchema,
+} from "@/lib/validations/appointment.schema";
 import { NextRequest, NextResponse } from "next/server";
 
 type RouteParams = {
@@ -13,6 +17,16 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+
+    if (!appointmentIdSchema.safeParse(id).success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid appointment ID",
+        },
+        { status: 400 }
+      );
+    }
 
     const appointment = await getAppointmentById(id);
 
@@ -53,19 +67,32 @@ export async function PATCH(
   try {
     const { id } = await params;
 
-    const body = await req.json();
-
-    const { appointmentDate, appointmentTime } = body;
-
-    if (!appointmentDate || !appointmentTime) {
+    if (!appointmentIdSchema.safeParse(id).success) {
       return NextResponse.json(
         {
           success: false,
-          message: "Appointment date and time are required",
+          message: "Invalid appointment ID",
         },
         { status: 400 }
       );
     }
+
+    const body = await req.json();
+
+    const parsed = rescheduleAppointmentSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Valid appointment date and time are required",
+          errors: parsed.error.issues,
+        },
+        { status: 400 }
+      );
+    }
+
+    const { appointmentDate, appointmentTime } = parsed.data;
 
     const appointment = await rescheduleAppointment(
       id,

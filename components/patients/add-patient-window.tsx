@@ -33,6 +33,7 @@ export function AddPatientWindow({
   const form = useForm<PatientFormValues>({
     resolver: zodResolver(patientFormSchema),
     defaultValues: emptyPatient,
+    shouldFocusError: false,
   });
   const { isDirty, isSubmitting } = form.formState;
 

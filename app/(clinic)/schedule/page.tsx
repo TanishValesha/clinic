@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingNext } from "@/components/layout/coming-next";
+import { ScheduleScreen } from "@/components/schedule/schedule-screen";
 
 export const metadata: Metadata = { title: "Schedule" };
 
 export default function SchedulePage() {
-  return <ComingNext title="Schedule" />;
+  return <ScheduleScreen />;
 }

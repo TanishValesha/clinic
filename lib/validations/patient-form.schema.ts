@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { todayInIndia } from "@/lib/patients";
+import { todayInIndia } from "@/lib/days";
 import type { CreatePatientInput } from "@/lib/validations/patient.schema";
 
 type StoredCondition = NonNullable<

@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 
+import { PatientAvatar } from "@/components/patients/patient-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,7 +16,6 @@ import {
   formatLastVisit,
   formatPhone,
   formatRupees,
-  initials,
   type PatientQuery,
   type PatientRow,
   type PatientSort,
@@ -23,20 +23,6 @@ import {
 import { cn } from "@/lib/utils";
 
 const openProfile = () => notAvailable("The patient profile");
-
-function Avatar({ name, className }: { name: string; className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex shrink-0 items-center justify-center bg-accent font-medium",
-        className
-      )}
-    >
-      {initials(name)}
-    </span>
-  );
-}
 
 /** Shown where the API doesn't send a value yet. */
 function Unknown() {
@@ -146,7 +132,7 @@ export function PatientTable({
           >
             <TableHead scope="row" className="px-3">
               <span className="flex items-center gap-3">
-                <Avatar
+                <PatientAvatar
                   name={patient.name}
                   className="size-9 rounded-lg text-xs text-body-soft"
                 />
@@ -218,7 +204,7 @@ export function PatientPhoneList({ patients }: { patients: PatientRow[] }) {
             onClick={openProfile}
             className="flex h-[69px] w-full items-center gap-3 px-4 text-left focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/45"
           >
-            <Avatar
+            <PatientAvatar
               name={patient.name}
               className="size-10 rounded-[12px] text-[13px] text-accent-foreground"
             />

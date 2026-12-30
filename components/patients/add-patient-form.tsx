@@ -2,9 +2,15 @@
 
 import { Controller, type UseFormReturn } from "react-hook-form";
 
+import { DateField } from "@/components/layout/date-field";
+import {
+  fieldProps,
+  focusFirstError,
+  FormField,
+  FormFooter,
+  FormSection,
+} from "@/components/layout/form-parts";
 import { ConditionPicker } from "@/components/patients/condition-picker";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -16,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { todayInIndia } from "@/lib/patients";
+import { addDays, todayInIndia } from "@/lib/days";
 import {
   bloodGroups,
   cleanPhone,
@@ -25,58 +31,6 @@ import {
 } from "@/lib/validations/patient-form.schema";
 
 export const NAME_FIELD_ID = "patient-name";
-
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-label={title}
-      className="grid gap-x-7 gap-y-3.5 border-b py-4 last:border-b-0 md:grid-cols-[170px_minmax(0,1fr)]"
-    >
-      <h3 className="text-base leading-[22px] font-medium">{title}</h3>
-      <div className="flex min-w-0 flex-col gap-4">{children}</div>
-    </section>
-  );
-}
-
-function FormField({
-  id,
-  label,
-  required,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  required?: boolean;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Field className="min-w-0 gap-1.5">
-      <FieldLabel
-        htmlFor={id}
-        className="gap-1 leading-5 font-normal text-body-soft"
-      >
-        {label}
-        {required && (
-          <span aria-hidden="true" className="text-destructive">
-            *
-          </span>
-        )}
-      </FieldLabel>
-      {children}
-      <FieldError id={`${id}-error`} className="text-[13px] leading-[18px]">
-        {error}
-      </FieldError>
-    </Field>
-  );
-}
 
 function OptionSelect({
   id,
@@ -133,21 +87,14 @@ export function AddPatientForm({
     formState: { errors, isSubmitting },
   } = form;
 
-  /** Links a field to its error message. */
-  const invalid = (id: string, error?: { message?: string }) => ({
-    id,
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? `${id}-error` : undefined,
-  });
-
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, focusFirstError)}
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 md:px-7">
-        <Section title="Personal information">
+        <FormSection title="Personal information">
           <div className="grid gap-4 md:grid-cols-2">
             <FormField
               id={NAME_FIELD_ID}
@@ -156,7 +103,7 @@ export function AddPatientForm({
               error={errors.name?.message}
             >
               <Input
-                {...invalid(NAME_FIELD_ID, errors.name)}
+                {...fieldProps(NAME_FIELD_ID, errors.name)}
                 {...register("name")}
                 required
                 maxLength={255}
@@ -182,7 +129,7 @@ export function AddPatientForm({
                   name="phone"
                   render={({ field }) => (
                     <Input
-                      {...invalid("patient-phone", errors.phone)}
+                      {...fieldProps("patient-phone", errors.phone)}
                       {...field}
                       onChange={(event) =>
                         field.onChange(cleanPhone(event.target.value))
@@ -211,7 +158,7 @@ export function AddPatientForm({
                 name="gender"
                 render={({ field }) => (
                   <OptionSelect
-                    {...invalid("patient-gender", errors.gender)}
+                    {...fieldProps("patient-gender", errors.gender)}
                     ref={field.ref}
                     onBlur={field.onBlur}
                     value={field.value}
@@ -227,11 +174,22 @@ export function AddPatientForm({
               label="Date of birth"
               error={errors.birthdate?.message}
             >
-              <Input
-                {...invalid("patient-birthdate", errors.birthdate)}
-                {...register("birthdate")}
-                type="date"
-                max={todayInIndia()}
+              <Controller
+                control={control}
+                name="birthdate"
+                render={({ field }) => (
+                  <DateField
+                    {...fieldProps("patient-birthdate", errors.birthdate)}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    value={field.value}
+                    onChange={field.onChange}
+                    max={todayInIndia()}
+                    startMonth={addDays(todayInIndia(), -30 * 365)}
+                    pickYear
+                    canClear
+                  />
+                )}
               />
             </FormField>
 
@@ -261,7 +219,7 @@ export function AddPatientForm({
               error={errors.email?.message}
             >
               <Input
-                {...invalid("patient-email", errors.email)}
+                {...fieldProps("patient-email", errors.email)}
                 {...register("email")}
                 type="email"
                 autoComplete="off"
@@ -277,9 +235,9 @@ export function AddPatientForm({
               />
             </FormField>
           </div>
-        </Section>
+        </FormSection>
 
-        <Section title="Medical information">
+        <FormSection title="Medical information">
           <div className="flex flex-col gap-1.5">
             <span
               id="patient-history-label"
@@ -322,9 +280,9 @@ export function AddPatientForm({
           <FormField id="patient-notes" label="Medical notes">
             <Textarea id="patient-notes" {...register("medicalNotes")} />
           </FormField>
-        </Section>
+        </FormSection>
 
-        <Section title="Communication preferences">
+        <FormSection title="Communication preferences">
           <Controller
             control={control}
             name="whatsappOptOut"
@@ -352,29 +310,16 @@ export function AddPatientForm({
               </label>
             )}
           />
-        </Section>
+        </FormSection>
       </div>
 
-      <div className="shrink-0 border-t bg-background px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:px-7">
-        {saveError && (
-          <p role="alert" className="mb-3 text-sm text-destructive">
-            {saveError}
-          </p>
-        )}
-        <div className="flex justify-end gap-2.5 max-md:*:flex-1">
-          <Button variant="outline" size="lg" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            size="lg"
-            className="px-5"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Adding…" : "Add patient"}
-          </Button>
-        </div>
-      </div>
+      <FormFooter
+        action="Add patient"
+        busyAction="Adding…"
+        busy={isSubmitting}
+        error={saveError}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

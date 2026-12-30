@@ -24,10 +24,38 @@ make the change in the last column and delete the row.
 The database also has `PCOS`, which the design doesn't offer. Confirm the final
 list with the clinic owner.
 
+## Schedule page (built)
+
+| Missing in the backend | What the page does for now | To connect it |
+|---|---|---|
+| Amount billed for a day | Shows the number of appointments only | Needs billing first. Then add it to `summarise` in `schedule-screen.tsx` |
+| Number of bookings per day | Loads every appointment for the 15 days around the selected day to find the days without bookings. Correct, but slow for a very busy clinic | Add an endpoint that returns counts per day, then load only the selected day in `use-schedule.ts` |
+
+The appointment page isn't built. Until then, rows call `openAppointment` in
+`appointment-list.tsx`.
+
+Cancelled appointments stay in the list but don't count as bookings: a day with
+only cancelled ones is striped. Confirm this with the clinic owner.
+
+## Book appointment form (built)
+
+The form allows these, as designed. The API refuses them, and the form shows the
+reason. The messages are in `explainBookingError` in `lib/booking.ts`.
+
+| Design | Backend today |
+|---|---|
+| Two bookings at the same time only show a warning | Blocked by a unique index |
+| Treatments are optional | At least one is required |
+| Walk-ins can use a time that has passed | Blocked |
+
+To open it from another page, such as Rebook, give `BookAppointmentWindow` a
+request with the `patient` and `day` filled in.
+
 ## Not designed or not built
 
 These controls show "isn't available yet": Billing, Dues, Reports, Growth, More,
-Notifications, Settings, Import, Collect and the patient profile. Search the code
+Notifications, Settings, Import, Collect, the patient profile and the
+appointment page. Search the code
 for `notAvailable(`.
 
 The original logo file is still needed. Replace `components/layout/logo.tsx`.
@@ -36,9 +64,6 @@ The original logo file is still needed. Replace `components/layout/logo.tsx`.
 
 | Design | Backend today | Screen |
 |---|---|---|
-| Two bookings at the same time only show a warning | Blocked by a unique index | Booking |
-| Treatments are optional | At least one is required | Booking |
-| Walk-ins can use a time that has passed | Blocked | Booking |
 | A status can be moved back | Completed, missed and cancelled are final | Appointment |
 | Arrived patients can be rescheduled or marked "Did not come" | Blocked | Appointment |
 | Cancelling only asks for confirmation | A reason is required | Appointment |

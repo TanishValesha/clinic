@@ -1,3 +1,4 @@
+import { todayInIndia } from "@/lib/days";
 import type { CreatePatientInput } from "@/lib/validations/patient.schema";
 
 export const PATIENTS_PER_PAGE = 10;
@@ -137,18 +138,11 @@ export function formatPhone(phone: string) {
 const rupees = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0,
+  // "₹2,500" and "₹2,500.50", but never "₹2,500.5"
+  trailingZeroDisplay: "stripIfInteger",
 });
 
 export const formatRupees = (amount: number) => rupees.format(amount);
-
-/** Today in India as YYYY-MM-DD. */
-export function todayInIndia() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
-}
 
 export function formatLastVisit(date: string) {
   const day = Date.parse(`${date}T00:00:00Z`);

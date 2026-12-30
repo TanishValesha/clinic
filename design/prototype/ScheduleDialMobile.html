@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schedule on a phone, day dial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8eaa48475124fd4e4ec49695a9a3c321) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8720125ae85dd740e0bcb78e27dfb127) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+body{margin:0}
+a{color:#1c1b22;text-decoration:none}a:hover{color:#5641ae}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(86,65,174,.45);outline-offset:1px}
+input::placeholder,textarea::placeholder{color:#66646f}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+.sheet{animation:sheet-up .28s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #ffffff; color: #1c1b22; font-family: 'Google Sans', system-ui, sans-serif; font-size: 15px; line-height: 20px">
+<sc-if value="{{ detail }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-height: 0; position: relative"><dc-import name="Appointment" phone="{{ true }}" appt="{{ current }}" on-back="{{ backToList }}" on-patch="{{ patchAppt }}" on-reschedule="{{ startMove }}" focus-first="{{ clicked }}" hint-size="390px,775px"></dc-import></div></sc-if>
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><header style="padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 12px; background: #f9f9f9; border-bottom: 1px solid #ececf1">
+<div style="display: flex; align-items: center; gap: 12px">
+<img src="/_blob/522e15eaf4f05bdeb5c4ee24085a1fa8" alt="Glow Skin &amp; Laser Clinic" style="width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none">
+<div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 8px"><h1 aria-live="polite" style="margin: 0; font-size: 21px; line-height: 26px; font-weight: 500; white-space: nowrap">{{ title }}</h1><sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}"><span style="padding: 1px 8px; border-radius: 7px; background: #e9e6f6; color: #5641ae; font-size: 13px; line-height: 20px; font-weight: 500">Today</span></sc-if></div><div style="min-height: 18px; font-size: 13px; line-height: 18px; color: #66646f">{{ summary }}</div></div>
+<button type="button" ref="{{ addRef }}" onClick="{{ openBook }}" style="height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font-weight: 500; display: flex; align-items: center; gap: 5px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg><span>Book</span></button>
+</div>
+<div style="display: flex; align-items: center; gap: 4px">
+<button type="button" aria-label="Previous week" onClick="{{ prevWeek }}" style="width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; background: transparent; color: #1c1b22; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div aria-live="polite" style="flex: 1; text-align: center; font-size: 14px; font-weight: 500">{{ monthName }}</div>
+<button type="button" aria-label="Next week" onClick="{{ nextWeek }}" style="width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: transparent; color: #1c1b22; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button>
+</div>
+<div role="group" aria-label="Choose a day" onTouchStart="{{ swipeStart }}" onTouchEnd="{{ swipeEnd }}" style="margin: -6px -16px 0; height: 112px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 4px; touch-action: pan-y">
+<sc-for list="{{ dial }}" as="c" hint-placeholder-count="7">
+<button type="button" aria-label="{{ c.label }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="flex: none; width: {{ c.w }}; height: {{ c.h }}; padding: 0; border: 0; border-radius: {{ c.r }}; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><span style="font-size: 13px; line-height: 17px">{{ c.wd }}</span><span style="font-size: {{ c.fs }}; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em">{{ c.num }}</span><sc-if value="{{ c.now }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 16px; color: {{ c.sub }}">Today</span></sc-if></button>
+</sc-for>
+</div>
+</header></sc-if>
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><main style="flex: 1; min-height: 0; overflow-y: auto">
+<sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+<div>
+<sc-for list="{{ appts }}" as="a" hint-placeholder-count="6">
+<button type="button" data-row="{{ a.id }}" aria-label="{{ a.label }}" onClick="{{ a.open }}" style="width: 100%; border: 0; background: #ffffff; color: #1c1b22; text-align: left; display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #f0eff4"><span style="width: 44px; flex: none; font-variant-numeric: tabular-nums"><span style="display: block; font-size: 17px; font-weight: 500">{{ a.time }}</span><span style="display: block; font-size: 13px; line-height: 18px; color: #66646f">{{ a.ap }}</span></span><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 500">{{ a.name }}<sc-if value="{{ a.walk }}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 6px; background: #f0edfb; color: #4a3799; font-size: 12px; line-height: 20px; font-weight: 400">Walk-in</span></sc-if><sc-if value="{{ a.online }}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 6px; background: #f0edfb; color: #4a3799; font-size: 12px; line-height: 20px; font-weight: 400">Online</span></sc-if></span><span style="display: block; font-size: 13px; line-height: 18px; color: #66646f">{{ a.what }}</span></span><span style="padding: 2px 9px; border-radius: 7px; background: {{ a.sbg }}; color: {{ a.sfg }}; font-size: 13px; font-weight: 500">{{ a.status }}</span></button>
+</sc-for>
+<sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}"><div style="padding: 14px 16px; font-size: 14px; color: #66646f">{{ showing }}</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ other }}" hint-placeholder-val="{{ false }}"><div style="padding: 72px 24px; text-align: center; font-weight: 500">{{ emptyTitle }}</div></sc-if>
+</main></sc-if>
+<sc-if value="{{ awayList }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; bottom: 85px; display: flex; justify-content: center; pointer-events: none"><button type="button" onClick="{{ goToday }}" style="pointer-events: auto; height: 46px; padding: 0 20px 0 16px; border: 1px solid #cfc6f5; border-radius: 23px; background: #ffffff; color: #5641ae; font-weight: 500; box-shadow: 0 6px 20px rgba(30,26,70,.18); display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg><span>Back to today</span></button></div></sc-if>
+<nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 8px 14px; border-top: 1px solid #ececf1; background: #f9f9f9; font-size: 12px; line-height: 16px; font-weight: 500">
+<a href="HomeMobile.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg><span>Home</span></a>
+<a href="#" aria-current="page" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5641ae; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>Schedule</span></a>
+<a href="Mobile.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></svg><span>Patients</span></a>
+<a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Dues 21</span></a>
+<a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></a>
+</nav>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 20; left: 0; right: 0; bottom: 142px; display: flex; justify-content: center; pointer-events: none"><div role="status" style="padding: 12px 18px; border-radius: 12px; background: #1e1a46; color: #ffffff; font-size: 15px">{{ toast }}</div></div></sc-if>
+<sc-if value="{{ booking }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: 72px 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="BookAppointment" sheet="{{ true }}" max-h="772px" day="{{ bookDay }}" taken="{{ taken }}" on-close="{{ closeBook }}" on-save="{{ saveBook }}" focus-first="{{ clicked }}" hint-size="390px,772px"></dc-import></div></div></sc-if><sc-if value="{{ moving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: auto 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="BookAppointment" sheet="{{ true }}" max-h="772px" mode="move" patient="{{ moveName }}" at="{{ moveAt }}" day="{{ moveOff }}" taken="{{ taken }}" on-close="{{ stopMove }}" on-save="{{ saveMove }}" focus-first="{{ moving }}" hint-size="390px,300px"></dc-import></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startOpen":{"editor":null},"open":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, view: null, items: this.start(), openId: this.start().filter((a) => a.name === props.open).map((a) => a.id)[0] ?? null, moving: false, booking: null, clicked: false, toast: '' };
+    this.addRef = (el) => { this.addBtn = el; };
+  }
+  start() {
+    const list = [
+      [900, 'Megha Shukla', '92196 71710', [['Eyebrow Microblading (per sitting)', null]], 'Completed'],
+      [945, 'Swati Iyer', '92248 16828', [['Acne Treatment Session', 2500]], 'Completed'],
+      [985, 'Abhishek Iyer', '95661 36863', [['Tattoo Removal Session', null]], 'Completed'],
+      [1020, 'Preeti Rao', '92476 32749', [['Laser Hair Reduction (per sitting)', null], ['Follow-up Consultation', null]], 'Completed'],
+      [1060, 'Ritu Dewangan', '96550 44651', [['Melasma Treatment (per sitting)', null]], 'Completed'],
+      [1100, 'Vikas Iyer', '91968 59284', [['Chemical Peel', 3500]], 'Arrived']
+    ];
+    return list.map(([min, name, phone, t, status], i) => ({ id: 'a' + i, off: 0, min, name, phone, treatments: t.map(([n, price]) => ({ name: n, price })), notes: '', status }));
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  say(toast) {
+    this.setState({ toast });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  openAppt(id) { this.setState({ openId: id, clicked: true, toast: '' }); }
+  backToList() {
+    const id = this.state.openId;
+    this.setState({ openId: null }, () => { const row = this.addBtn && this.addBtn.getRootNode().querySelector('[data-row="' + id + '"]'); if (row) row.focus(); });
+  }
+  patchAppt(o, note) {
+    this.setState((st) => ({ items: st.items.map((a) => (a.id === st.openId ? { ...a, ...o } : a)) }));
+    if (note) this.say(note);
+  }
+  closeBook() {
+    this.setState({ booking: false });
+    if (this.addBtn) this.addBtn.focus();
+  }
+  saveBook(b) {
+    const day = new Date(2026, 11, 29 + b.off);
+    this.setState((st) => ({ items: [...st.items, { ...b, id: 'n' + st.items.length, status: 'Booked' }], openId: null, sel: b.off, view: null, toast: b.name + ' booked, ' + day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' at ' + b.clock }));
+    this.closeBook();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  renderVals() {
+    const at = (off) => new Date(2026, 11, 29 + off);
+    const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const s = this.state, day = at(s.sel);
+    const go = (off) => () => this.setState({ sel: off, view: null });
+    const say = (d) => LONG[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()];
+    const cell = (off) => {
+      const d = at(off), on = off === s.sel, now = off === 0, none = d.getDay() === 0 && !s.items.some((b) => b.off === off);
+      return { off, on, now, none, booked: !none && !now, num: d.getDate(), wd: WD[d.getDay()], pick: go(off),
+        wdMonth: WD[d.getDay()] + (d.getDate() === 1 ? ', ' + MO[d.getMonth()].slice(0, 3) : ''),
+        label: say(d) + (now ? ', today' : '') + (none ? ', no bookings' : ', has bookings'),
+        bg: on ? '#1e1a46' : now ? '#e9e6f6' : none ? 'repeating-linear-gradient(45deg, #ececf1 0 1.500px, #fafafc 1.500px 6px)' : '#ffffff',
+        fg: on ? '#ffffff' : now ? '#5641ae' : none ? '#5a5866' : '#1c1b22',
+        sub: on ? '#d9d2fa' : now ? '#5641ae' : '#5a5866', dot: on ? '#bcaff4' : '#8f7ce0' };
+    };
+    const mon = s.sel - ((day.getDay() + 6) % 7);
+    const week = [0, 1, 2, 3, 4, 5, 6].map((i) => cell(mon + i));
+    const short = (d) => d.getDate() + ' ' + MO[d.getMonth()];
+    const isToday = s.sel === 0, none = day.getDay() === 0;
+    const clock = (m) => { const h = Math.floor(m / 60); return [(h % 12 || 12) + ':' + String(m % 60).padStart(2, '0'), h < 12 ? 'am' : 'pm']; };
+    const appts = s.items.filter((a) => a.off === s.sel).sort((a, b) => a.min - b.min).map((a) => { const [time, ap] = clock(a.min); return { ...a, time, ap, walk: !!a.walk, online: !!a.online,
+      what: a.treatments.map((t) => t.name).join(', ') || 'No treatment added', initials: a.name.split(' ').map((w) => w[0]).join(''), label: 'Open appointment, ' + a.name + ' at ' + time + ' ' + ap, open: () => this.openAppt(a.id),
+      sbg: { Arrived: '#fdf0d9', Booked: '#e9e6f6', Completed: '#e6f4ec' }[a.status] || '#eae9ef', sfg: { Arrived: '#8a4b00', Booked: '#4a3799', Completed: '#1b6e3d' }[a.status] || '#4b4955' }; });
+    const booked = appts.length + (isToday ? 5 : 0);
+    const current = s.items.find((a) => a.id === s.openId) || null;
+    const W = [86, 58, 50, 44], Hh = [108, 84, 70, 60], F = [40, 26, 21, 18], tint = ['', '#e2dcfa', '#ece8fc', '#f3f1fb'];
+    const dial = [-3, -2, -1, 0, 1, 2, 3].map((i) => {
+      const c = cell(s.sel + i), k = Math.abs(i);
+      return { ...c, w: W[k] + 'px', h: Hh[k] + 'px', fs: F[k] + 'px', r: k ? '13px' : '18px', bg: k && !c.none ? tint[k] : c.bg };
+    });
+    return {
+      dial, monthName: MO[day.getMonth()] + ' ' + day.getFullYear(),
+      swipeStart: (e) => { this.x = e.touches[0].clientX; },
+      swipeEnd: (e) => { const n = Math.round((this.x - e.changedTouches[0].clientX) / 56); if (n) go(s.sel + n)(); },
+      week, appts, isToday, away: !isToday, awayList: !isToday && !current, hasRows: appts.length > 0, other: appts.length === 0, showing: 'Showing ' + appts.length + ' of ' + booked,
+      booking: s.booking ?? !!this.props.startOpen, clicked: s.clicked, toast: s.toast, addRef: this.addRef, bookDay: s.sel, taken: s.items.filter((b) => b.id !== s.openId && b.status !== 'Cancelled').map((b) => b.off + '|' + b.min + '|' + b.name),
+      current, listing: !current, detail: !!current, moving: s.moving, moveName: current ? current.name : '', moveOff: current ? current.off : 0, moveAt: current ? current.min : 0,
+      backToList: () => this.backToList(), patchAppt: (o, note) => this.patchAppt(o, note), startMove: () => this.setState({ moving: true, toast: '' }), stopMove: () => this.setState({ moving: false }),
+      saveMove: (b) => { this.patchAppt({ off: b.off, min: b.min, ...(b.off === current.off ? {} : { status: 'Booked' }) }, 'Moved to ' + b.clock + ', ' + short(at(b.off))); this.setState({ moving: false, sel: b.off, view: null }); },
+      openBook: () => this.setState({ booking: true, clicked: true, toast: '' }), closeBook: () => this.closeBook(), saveBook: (b) => this.saveBook(b),
+      goToday: go(0), prevWeek: go(s.sel - 7), nextWeek: go(s.sel + 7), prevDay: go(s.sel - 1), nextDay: go(s.sel + 1),
+      range: short(at(mon)) + ' to ' + short(at(mon + 6)),
+      emptyTitle: none ? 'No bookings on this day' : 'Appointments for ' + short(day) + ' go here',
+      title: WD[day.getDay()] + ', ' + day.getDate() + ' ' + MO[day.getMonth()].slice(0, 3), summary: isToday ? booked + ' appointments' : appts.length ? appts.length + (appts.length === 1 ? ' appointment' : ' appointments') : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

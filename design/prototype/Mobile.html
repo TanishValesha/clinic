@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patients on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8eaa48475124fd4e4ec49695a9a3c321) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8720125ae85dd740e0bcb78e27dfb127) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+body{margin:0}
+a{color:#1c1b22;text-decoration:none}a:hover{color:#5641ae}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(86,65,174,.45);outline-offset:1px}
+input::placeholder,textarea::placeholder{color:#66646f}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+.sheet{animation:sheet-up .28s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #ffffff; color: #1c1b22; font-family: 'Google Sans', system-ui, sans-serif; font-size: 15px; line-height: 20px">
+<header style="padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 12px; background: #f9f9f9; border-bottom: 1px solid #ececf1">
+<div style="display: flex; align-items: center; gap: 12px">
+<img src="/_blob/522e15eaf4f05bdeb5c4ee24085a1fa8" alt="Glow Skin &amp; Laser Clinic" style="width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none">
+<div style="flex: 1; min-width: 0">
+<h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 500; letter-spacing: -0.02em">Patients</h1>
+</div>
+<button type="button" ref="{{ addRef }}" onClick="{{ openAdd }}" style="height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font-weight: 500; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+</div>
+<div style="position: relative; display: flex; align-items: center">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#66646f" stroke-width="2" stroke-linecap="round" style="position: absolute; left: 12px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.500-4.500"/></svg>
+<input type="search" aria-label="Search patients" placeholder="Search name, phone or locality" value="{{ query }}" onInput="{{ onSearch }}" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px 0 40px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-size: 16px">
+</div>
+<div role="group" aria-label="Show" style="display: flex; gap: 4px">
+<sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="3">
+<button type="button" onClick="{{ tab.pick }}" aria-pressed="{{ tab.on }}" style="flex: 1 1 auto; height: 44px; padding: 0 8px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; background: {{ tab.bg }}; color: {{ tab.fg }}; box-shadow: {{ tab.shadow }}">{{ tab.label }}</button>
+</sc-for>
+</div>
+</header>
+
+<main style="flex: 1; min-height: 0; overflow-y: auto">
+<sc-for list="{{ rows }}" as="p" hint-placeholder-count="7">
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 70px; box-sizing: border-box; padding: 0 16px; border-bottom: 1px solid #f0eff4">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #e9e5f9; color: #5641ae; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ p.initials }}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ p.name }}</span><span style="font-size: 13px; line-height: 18px; color: #66646f; font-variant-numeric: tabular-nums">{{ p.phone }}</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><sc-if value="{{ p.owes }}" hint-placeholder-val="{{ true }}"><span style="font-weight: 500">{{ p.dueText }} due</span></sc-if><span style="font-size: 13px; line-height: 18px; color: #66646f">{{ p.visit }}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 72px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div style="font-weight: 500">No patients match</div>
+<button type="button" onClick="{{ clear }}" style="height: 44px; padding: 0 18px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 500">Clear filters</button>
+</div>
+</sc-if>
+</main>
+
+<nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 8px 14px; border-top: 1px solid #ececf1; background: #f9f9f9; font-size: 12px; line-height: 16px; font-weight: 500">
+<a href="HomeMobile.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg><span>Home</span></a>
+<a href="ScheduleDialMobile.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>Schedule</span></a>
+<a href="#" aria-current="page" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5641ae; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></svg><span>Patients</span></a>
+<a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Dues 21</span></a>
+<a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></a>
+</nav>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; z-index: 20; left: 50%; bottom: 88px; transform: translateX(-50%); padding: 12px 18px; border-radius: 12px; background: #1e1a46; color: #ffffff; white-space: nowrap">{{ toast }}</div></sc-if>
+<sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: 72px 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="AddPatient" sheet="{{ true }}" on-close="{{ closeAdd }}" on-save="{{ saveAdd }}" focus-first="{{ clicked }}" max-h="772px" hint-size="390px,772px"></dc-import></div></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startOpen":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'all', query: '', adding: null, clicked: false, added: [], toast: '' };
+    this.addRef = (el) => { this.addBtn = el; };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  closeAdd() {
+    this.setState({ adding: false });
+    if (this.addBtn) this.addBtn.focus();
+  }
+  saveAdd(p) {
+    this.setState((st) => ({ added: [p, ...st.added], toast: p.name + ' added', tab: 'all', query: '' }));
+    this.closeAdd();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  renderVals() {
+    const s = this.state;
+    const q = s.query.trim().toLowerCase();
+    const total = 52 + s.added.length;
+    const rows = [
+      ...s.added.map((p) => [p.name, p.phone.slice(0, 5) + ' ' + p.phone.slice(5), 'New', 0, p.optOut, p.locality]),
+      ['Ritu Dewangan', '96550 44651', 'Today', 0],
+      ['Preeti Rao', '92476 32749', 'Today', 0],
+      ['Abhishek Iyer', '95661 36863', 'Today', 14160],
+      ['Swati Iyer', '92248 16828', 'Today', 0],
+      ['Megha Shukla', '92196 71710', 'Today', 16570],
+      ['Tanvi Pandey', '91037 56571', 'Yesterday', 3900],
+      ['Pallavi Gupta', '96089 07258', 'Yesterday', 25180]
+    ].map(([name, phone, visit, due, optOut, locality]) => ({
+      name, phone, visit, optOut, locality: locality || '', owes: due > 0,
+      initials: name.split(' ').map((w) => w[0]).join(''),
+      dueText: '₹' + due.toLocaleString('en-IN')
+    })).filter((p) => (s.tab !== 'out' || p.optOut) && (s.tab !== 'dues' || p.owes) &&
+      (!q || p.name.toLowerCase().includes(q) || (/^\d+$/.test(q.replace(/\s/g, '')) && p.phone.replace(' ', '').includes(q.replace(/\s/g, ''))) || p.locality.toLowerCase().includes(q)));
+    const tabs = [['all', 'All ' + total], ['dues', 'Pending dues 21'], ['out', 'Opted out']].map(([id, label]) => {
+      const on = s.tab === id;
+      return { label, on, bg: on ? '#e9e6f6' : 'transparent', fg: on ? '#5641ae' : '#55535f',
+        shadow: 'none', pick: () => this.setState({ tab: id }) };
+    });
+    return {
+      adding: s.adding ?? !!this.props.startOpen, clicked: s.clicked, toast: s.toast, addRef: this.addRef,
+      openAdd: () => this.setState({ adding: true, clicked: true }), closeAdd: () => this.closeAdd(), saveAdd: (p) => this.saveAdd(p),
+      tabs, rows, empty: rows.length === 0, query: s.query,
+      onSearch: (e) => this.setState({ query: e.target.value }),
+      clear: () => this.setState({ tab: 'all', query: '' }) };
+  }
+}
+</script>
+</body>
+</html>

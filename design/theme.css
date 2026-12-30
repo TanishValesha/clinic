@@ -1,0 +1,158 @@
+/* Glow Skin & Laser Clinic: shadcn/ui theme for Tailwind CSS v4.
+   Merge these values into the app's main CSS file (the one shadcn init created).
+   Keep the @import lines that are already there, and replace the matching variables.
+
+   Font: npm install @fontsource-variable/google-sans
+   then import "@fontsource-variable/google-sans" once in the root layout or entry file. */
+
+:root {
+  --radius: 0.625rem; /* 10px: buttons, inputs, nav pills */
+
+  /* shadcn tokens */
+  --background: #ffffff;
+  --foreground: #1c1b22;
+  --card: #ffffff;
+  --card-foreground: #1c1b22;
+  --popover: #ffffff;
+  --popover-foreground: #1c1b22;
+  --primary: #1e1a46; /* navy: Book appointment, Add patient, Save */
+  --primary-foreground: #ffffff;
+  --secondary: #f0edfb;
+  --secondary-foreground: #4a3799;
+  --muted: #f9f9f9; /* page header and window header background */
+  --muted-foreground: #66646f;
+  --accent: #e9e6f6; /* active nav item, selected tab, wheel band */
+  --accent-foreground: #5641ae;
+  --destructive: #b42318;
+  --border: #ececf1;
+  --input: #dddce6;
+  --ring: #5641ae;
+
+  /* clinic tokens */
+  --app-frame: #ebe6fb; /* lavender around the page on desktop */
+  --brand: #5641ae; /* violet: Complete visit, links, switches when on */
+  --brand-foreground: #ffffff;
+  --primary-hover: #322b6b;
+  --outline-border: #e2e1e9; /* outline buttons */
+  --surface-tint: #f4f1fd; /* Waiting now block, total rows */
+  --row-border: #f0eff4;
+  --body-soft: #3b3a43; /* labels, inactive nav */
+  --switch-off: #85838f;
+  --overlay: rgb(30 26 70 / 0.45);
+
+  /* status badges */
+  --status-booked: #e9e6f6;
+  --status-booked-foreground: #4a3799;
+  --status-arrived: #fdf0d9;
+  --status-arrived-foreground: #8a4b00;
+  --status-completed: #e6f4ec;
+  --status-completed-foreground: #1b6e3d;
+  --status-inactive: #eae9ef; /* Did not come, Cancelled */
+  --status-inactive-foreground: #4b4955;
+
+  /* Home timeline boxes */
+  --timeline-completed: #d6cdf8;
+  --timeline-completed-foreground: #3a2d86;
+  --timeline-waiting: #f5cd83;
+  --timeline-waiting-foreground: #5e3600;
+  --timeline-missed: #dbdae2;
+  --timeline-missed-foreground: #4b4955;
+  --timeline-upcoming-border: #d3d1dd;
+
+  /* health alerts */
+  --alert-bg: #fdf4e1;
+  --alert-border: #ecc98a;
+  --alert-foreground: #7a4300;
+  --wait-late: #a33d0f; /* waiting 30 minutes or more */
+
+  /* charts */
+  --chart-1: #1e1a46; /* today */
+  --chart-2: #bcaff4; /* past days, returning patients */
+  --chart-3: #e2dcfa; /* coming days */
+  --chart-4: #8f7ce0; /* treatment bars */
+  --chart-5: #f0eff4; /* bar track */
+}
+
+@theme inline {
+  --font-sans: "Google Sans Variable", "Google Sans", system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-app-frame: var(--app-frame);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-outline-border: var(--outline-border);
+  --color-surface-tint: var(--surface-tint);
+  --color-row-border: var(--row-border);
+  --color-body-soft: var(--body-soft);
+  --color-switch-off: var(--switch-off);
+  --color-overlay: var(--overlay);
+
+  --color-status-booked: var(--status-booked);
+  --color-status-booked-foreground: var(--status-booked-foreground);
+  --color-status-arrived: var(--status-arrived);
+  --color-status-arrived-foreground: var(--status-arrived-foreground);
+  --color-status-completed: var(--status-completed);
+  --color-status-completed-foreground: var(--status-completed-foreground);
+  --color-status-inactive: var(--status-inactive);
+  --color-status-inactive-foreground: var(--status-inactive-foreground);
+
+  --color-timeline-completed: var(--timeline-completed);
+  --color-timeline-completed-foreground: var(--timeline-completed-foreground);
+  --color-timeline-waiting: var(--timeline-waiting);
+  --color-timeline-waiting-foreground: var(--timeline-waiting-foreground);
+  --color-timeline-missed: var(--timeline-missed);
+  --color-timeline-missed-foreground: var(--timeline-missed-foreground);
+  --color-timeline-upcoming-border: var(--timeline-upcoming-border);
+
+  --color-alert-bg: var(--alert-bg);
+  --color-alert-border: var(--alert-border);
+  --color-alert-foreground: var(--alert-foreground);
+  --color-wait-late: var(--wait-late);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 20px;
+  }
+}
+
+/* Diagonal stripes: days without bookings, chart tracks, upcoming timeline boxes */
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    #ececf1 0 1.5px,
+    #fafafc 1.5px 6px
+  );
+}

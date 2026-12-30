@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Book appointment form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8eaa48475124fd4e4ec49695a9a3c321) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8720125ae85dd740e0bcb78e27dfb127) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+body{margin:0}
+.wheel::-webkit-scrollbar{display:none}
+.wheel:focus-visible{outline:3px solid rgba(86,65,174,.45);outline-offset:-3px}
+.wheel:active{cursor:grabbing!important}
+</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="bk-title" ref="{{ rootRef }}" onKeyDown="{{ onKey }}" onMouseDown="{{ onDown }}" style="box-sizing: border-box; width: 100%; height: {{ boxH }}; max-height: {{ maxH }}; display: flex; flex-direction: column; overflow: hidden; border-radius: {{ radius }}; background: #ffffff; color: #1c1b22; font-family: 'Google Sans', system-ui, sans-serif; font-size: {{ size }}; line-height: 20px; text-align: left">
+<div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 12px {{ side }}; border-bottom: 1px solid #ececf1; background: #f9f9f9">
+<div style="flex: 1; min-width: 0"><h2 id="bk-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500">{{ heading }}</h2><sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; color: #66646f">Fields marked <span style="color: #b42318">*</span> are required</div></sc-if><sc-if value="{{ moving }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: #66646f">{{ pName }}, {{ pPhone }}</div></sc-if></div>
+<button type="button" aria-label="Close" onClick="{{ close }}" style="width: 44px; height: 44px; border-radius: 10px; font: inherit; cursor: pointer; border: 1px solid #e2e1e9; background: #ffffff; color: #1c1b22; display: flex; align-items: center; justify-content: center; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<form novalidate="" onSubmit="{{ submit }}" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 {{ side }}">
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><section aria-label="Patient" style="display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 18px 0; border-bottom: 1px solid #ececf1"><h3 style="flex: 1 1 170px; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500">Patient</h3><div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div ref="{{ patientRef }}" style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<label for="bk-patient" style="font-size: 14px; line-height: 20px; color: #3b3a43">Patient <span aria-hidden="true" style="color: #b42318">*</span></label>
+<sc-if value="{{ noPatient }}" hint-placeholder-val="{{ true }}"><div style="position: relative; color: #66646f"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 13px; top: 14px"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.500-4.500"></path></svg><input id="bk-patient" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="{{ pOpen }}" aria-controls="bk-patient-list" aria-activedescendant="{{ pActive }}" placeholder="Search by name or phone number" value="{{ pq }}" onInput="{{ setPq }}" onClick="{{ patientShow }}" onKeyDown="{{ patientKey }}" required aria-invalid="{{ patientBad }}" aria-describedby="bk-patient-err" style="display: block; width: 100%; height: 44px; padding: 0 12px 0 38px; border: 1px solid {{ patientEdge }}; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit"></div></sc-if>
+<sc-if value="{{ hasPatient }}" hint-placeholder-val="{{ false }}"><div style="min-height: 56px; box-sizing: border-box; padding: 9px 9px 9px 12px; border: 1px solid #cfc6f5; border-radius: 12px; background: #f6f4fd; display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #e9e5f9; color: #494752; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ pInitials }}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">{{ pName }}</span><span style="font-size: 14px; color: #66646f">{{ pPhone }}</span></span><sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><button type="button" id="bk-change" onClick="{{ clearPatient }}" style="height: 40px; padding: 0 14px; border: 1px solid #e2e1e9; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit; color: #5641ae; cursor: pointer">Change</button></sc-if></div></sc-if>
+<sc-if value="{{ patientErr }}" hint-placeholder-val="{{ false }}"><div id="bk-patient-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ patientErr }}</div></sc-if>
+<sc-if value="{{ pOpen }}" hint-placeholder-val="{{ false }}"><div id="bk-patient-list" role="listbox" aria-label="Patients" style="position: absolute; z-index: 6; left: 0; right: 0; box-sizing: border-box; padding: 6px; border: 1px solid #dddce6; border-radius: 14px; background: #ffffff; box-shadow: 0 14px 36px rgba(30,26,70,.18); overflow-y: auto; top: 76px; max-height: 258px">
+<sc-for list="{{ patients }}" as="o" hint-placeholder-count="5"><button type="button" role="option" tabindex="-1" id="{{ o.id }}" aria-selected="{{ o.on }}" onMouseDown="{{ hold }}" onMouseMove="{{ o.hover }}" onClick="{{ o.pick }}" style="width: 100%; min-height: 54px; padding: 6px 10px; border: 0; border-radius: 9px; background: {{ o.bg }}; color: #1c1b22; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #e9e5f9; color: #494752; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ o.initials }}</span><span style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px"><span style="font-weight: 500">{{ o.name }}</span><span style="color: #66646f">{{ o.phone }}</span></span></button></sc-for>
+<sc-if value="{{ pNone }}" hint-placeholder-val="{{ false }}"><div style="padding: 18px 12px; color: #66646f">No patient matches “{{ pq }}”</div></sc-if>
+</div></sc-if>
+</div></div></section></sc-if>
+<section aria-label="{{ timeTitle }}" style="display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 18px 0; border-bottom: 1px solid #ececf1"><h3 style="flex: 1 1 170px; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500">{{ timeTitle }}</h3><div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div ref="{{ timeRef }}" style="position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="bk-date" style="font-size: 14px; line-height: 20px; color: #3b3a43">Date <span aria-hidden="true" style="color: #b42318">*</span></label><input id="bk-date" type="date" required min="2026-12-29" value="{{ date }}" onInput="{{ setDate }}" aria-invalid="{{ dateBad }}" aria-describedby="bk-date-err" style="width: 100%; height: 44px; padding: 0 12px; border: 1px solid {{ dateEdge }}; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit"><sc-if value="{{ dateErr }}" hint-placeholder-val="{{ false }}"><div id="bk-date-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ dateErr }}</div></sc-if></div>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="bk-time" style="font-size: 14px; line-height: 20px; color: #3b3a43">Time <span aria-hidden="true" style="color: #b42318">*</span></label><div style="position: relative; color: #66646f"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 13px; top: 14px; pointer-events: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><input id="bk-time" type="text" required autocomplete="off" readonly="{{ sheet }}" placeholder="{{ timeHint }}" value="{{ timeText }}" onInput="{{ typeTime }}" onBlur="{{ blurTime }}" onClick="{{ openTime }}" onKeyDown="{{ timeKey }}" aria-invalid="{{ timeBad }}" aria-describedby="bk-time-err bk-time-note" aria-expanded="{{ tOpen }}" style="display: block; width: 100%; height: 44px; padding: 0 12px 0 38px; border: 1px solid {{ timeEdge }}; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit"></div><sc-if value="{{ timeErr }}" hint-placeholder-val="{{ false }}"><div id="bk-time-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ timeErr }}</div></sc-if><sc-if value="{{ clash }}" hint-placeholder-val="{{ false }}"><div id="bk-time-note" role="status" style="font-size: 13px; line-height: 18px; color: #8a4b00">{{ clash }}</div></sc-if></div>
+<sc-if value="{{ tOpen }}" hint-placeholder-val="{{ false }}"><div ref="{{ wheelRef }}" role="group" aria-label="Set the time" style="position: absolute; z-index: 6; left: 0; right: 0; box-sizing: border-box; padding: 6px; border: 1px solid #dddce6; border-radius: 14px; background: #ffffff; box-shadow: 0 14px 36px rgba(30,26,70,.18); overflow-y: auto; position: {{ popPos }}; grid-column: {{ popCol }}; justify-self: end; left: auto; width: min(320px, 100%); top: {{ popTop }}; padding: 10px; overflow: hidden">
+<div style="position: relative; height: 220px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 12px; background: #e9e6f6"></div>
+<span aria-hidden="true" style="position: absolute; z-index: 1; left: calc((100% - 8px) / 3 - 1px); top: 88px; height: 42px; font-size: 24px; line-height: 40px; color: #5641ae">:</span>
+<sc-for list="{{ wheels }}" as="w" hint-placeholder-count="3"><div role="spinbutton" tabindex="0" data-wheel="{{ w.key }}" class="wheel" aria-label="{{ w.name }}" aria-valuenow="{{ w.now }}" aria-valuemin="{{ w.min }}" aria-valuemax="{{ w.max }}" aria-valuetext="{{ w.text }}" onScroll="{{ w.scroll }}" onKeyDown="{{ w.keydown }}" onPointerDown="{{ w.grab }}" style="position: relative; height: 220px; box-sizing: border-box; padding: 88px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: 12px; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(transparent, #000 38%, #000 62%, transparent); mask-image: linear-gradient(transparent, #000 38%, #000 62%, transparent)"><sc-for list="{{ w.items }}" as="n" hint-placeholder-count="5"><button type="button" tabindex="-1" aria-hidden="true" onClick="{{ n.pick }}" style="display: block; width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1c1b22; font: inherit; font-size: 23px; line-height: 44px; font-variant-numeric: tabular-nums; scroll-snap-align: center; cursor: inherit">{{ n.text }}</button></sc-for></div></sc-for>
+</div>
+<button type="button" onClick="{{ doneTime }}" style="width: 100%; height: 44px; margin-top: 10px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font: inherit; cursor: pointer">Set {{ draftText }}</button>
+</div></sc-if>
+</div><sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 16px"><div role="group" aria-label="Appointment type" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; line-height: 20px; color: #3b3a43">Appointment type</span><div style="display: flex; flex-wrap: wrap; gap: 10px"><label style="flex: 1 1 220px; box-sizing: border-box; min-height: 60px; padding: 10px 14px; border: 1px solid {{ walkEdge }}; border-radius: 12px; background: {{ walkBg }}; display: flex; align-items: center; gap: 12px; cursor: pointer"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Walk-in appointment</span><span style="font-size: 13px; line-height: 18px; color: #66646f">Came without booking</span></span><span style="position: relative; display: block; width: 46px; height: 26px; flex: none"><input type="checkbox" role="switch" checked="{{ walk }}" onChange="{{ walkSet }}" style="appearance: none; -webkit-appearance: none; display: block; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: {{ walkTrack }}; cursor: pointer; transition: background-color .16s"><span aria-hidden="true" style="position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(30,26,70,.35); pointer-events: none; transform: {{ walkKnob }}; transition: {{ slide }}"></span></span></label><label style="flex: 1 1 220px; box-sizing: border-box; min-height: 60px; padding: 10px 14px; border: 1px solid {{ onlineEdge }}; border-radius: 12px; background: {{ onlineBg }}; display: flex; align-items: center; gap: 12px; cursor: pointer"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Online appointment</span><span style="font-size: 13px; line-height: 18px; color: #66646f">Video or phone call</span></span><span style="position: relative; display: block; width: 46px; height: 26px; flex: none"><input type="checkbox" role="switch" checked="{{ online }}" onChange="{{ onlineSet }}" style="appearance: none; -webkit-appearance: none; display: block; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: {{ onlineTrack }}; cursor: pointer; transition: background-color .16s"><span aria-hidden="true" style="position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(30,26,70,.35); pointer-events: none; transform: {{ onlineKnob }}; transition: {{ slide }}"></span></span></label></div></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="bk-notes" style="font-size: 14px; line-height: 20px; color: #3b3a43">Additional notes</label><textarea id="bk-notes" value="{{ notes }}" onInput="{{ setNotes }}" style="display: block; width: 100%; height: 68px; min-height: 68px; padding: 10px 12px; border: 1px solid #dddce6; resize: vertical; line-height: 22px; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit; line-height: 22px"></textarea></div></div></sc-if></div></section>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><section aria-label="Treatments" style="display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 18px 0; border-bottom: 0px solid #ececf1"><h3 style="flex: 1 1 170px; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500">Treatments</h3><div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div ref="{{ treatRef }}" style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<label for="bk-treat" style="font-size: 14px; line-height: 20px; color: #3b3a43">Add treatments</label>
+<div style="position: relative; color: #66646f"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 13px; top: 14px"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.500-4.500"></path></svg><input id="bk-treat" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="{{ trOpen }}" aria-controls="bk-treat-list" aria-activedescendant="{{ trActive }}" placeholder="Search treatments" value="{{ tq }}" onInput="{{ setTq }}" onClick="{{ treatShow }}" onKeyDown="{{ treatKey }}" style="display: block; width: 100%; height: 44px; padding: 0 12px 0 38px; border: 1px solid {{ treatEdge }}; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit"></div>
+<sc-if value="{{ trOpen }}" hint-placeholder-val="{{ false }}"><div id="bk-treat-list" role="listbox" aria-label="Treatments" style="position: absolute; z-index: 6; left: 0; right: 0; box-sizing: border-box; padding: 6px; border: 1px solid #dddce6; border-radius: 14px; background: #ffffff; box-shadow: 0 14px 36px rgba(30,26,70,.18); overflow-y: auto; bottom: 50px; max-height: 236px">
+<sc-for list="{{ treatments }}" as="o" hint-placeholder-count="4"><button type="button" role="option" tabindex="-1" id="{{ o.id }}" aria-selected="{{ o.on }}" aria-disabled="{{ o.added }}" onMouseDown="{{ hold }}" onMouseMove="{{ o.hover }}" onClick="{{ o.pick }}" style="width: 100%; min-height: 46px; padding: 6px 12px; border: 0; border-radius: 9px; background: {{ o.bg }}; color: {{ o.fg }}; font: inherit; text-align: left; cursor: {{ o.cur }}; display: flex; align-items: center; justify-content: space-between; gap: 16px"><span>{{ o.name }}</span><span style="font-variant-numeric: tabular-nums">{{ o.right }}</span></button></sc-for>
+<sc-if value="{{ trNone }}" hint-placeholder-val="{{ false }}"><div style="padding: 16px 12px; color: #66646f">No treatment matches “{{ tq }}”</div></sc-if>
+</div></sc-if>
+</div>
+<sc-if value="{{ hasTreat }}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid #ececf1; border-radius: 12px; overflow: hidden">
+<ul aria-label="Selected treatments" style="margin: 0; padding: 0; list-style: none"><sc-for list="{{ chosen }}" as="c" hint-placeholder-count="2"><li style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 4px 2px 14px; border-bottom: 1px solid #ececf1"><span style="flex: 1; min-width: 0">{{ c.name }}</span><span style="font-variant-numeric: tabular-nums">{{ c.priceText }}</span><button type="button" aria-label="{{ c.removeLabel }}" onClick="{{ c.remove }}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #66646f; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></li></sc-for></ul>
+<div aria-live="polite" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 56px 0 14px; background: #f6f4fd; font-weight: 500"><span>Total</span><span style="font-size: 18px; font-variant-numeric: tabular-nums">{{ total }}</span></div>
+</div></sc-if></div></section></sc-if>
+</div>
+<div style="flex: none; display: flex; justify-content: flex-end; gap: 10px; padding: 12px {{ side }}; border-top: 1px solid #ececf1; background: #ffffff">
+<button type="button" onClick="{{ close }}" style="flex: {{ grow }}; height: 44px; border-radius: 10px; font: inherit; cursor: pointer; padding: 0 18px; border: 1px solid #e2e1e9; background: #ffffff; color: #1c1b22">Cancel</button>
+<button type="submit" style="flex: {{ grow }}; height: 44px; border-radius: 10px; font: inherit; cursor: pointer; padding: 0 20px; border: 0; background: #1e1a46; color: #ffffff; white-space: nowrap">{{ action }}</button>
+</div>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onSave":{"editor":null},"focusFirst":{"editor":null},"sheet":{"editor":null},"maxH":{"editor":null},"patient":{"editor":null},"treatments":{"editor":null},"day":{"editor":null},"mode":{"editor":null},"at":{"editor":null},"phone":{"editor":null},"now":{"editor":null},"taken":{"editor":null},"$preview":{"width":920,"height":674}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.people = [['Abhishek Iyer', '95661 36863'], ['Preeti Rao', '92476 32749'], ['Vikas Iyer', '91968 59284'], ['Neha Soni', '97631 19308'],
+      ['Ritu Dewangan', '96550 44651'], ['Swati Iyer', '92248 16828'], ['Megha Shukla', '92196 71710'], ['Tanvi Pandey', '91037 56571'], ['Pallavi Gupta', '96089 07258']]
+      .map(([name, phone]) => ({ name, phone, initials: name.split(' ').map((w) => w[0]).join('') }));
+    this.menu = [['Dermatology Consultation', 800], ['Hair Loss Consultation', 800], ['Acne Treatment Session', 2500], ['Chemical Peel', 3500]]
+      .map(([name, price]) => ({ name, price }));
+    const pre = String(props.treatments || '').split('|');
+    this.state = { patient: this.people.find((p) => p.name === props.patient) || (props.patient && props.phone ? { name: props.patient, phone: props.phone, initials: props.patient.split(' ').map((w) => w[0]).join('') } : null), pq: '', pOpen: false, pi: 0,
+      date: this.iso(Math.max(0, props.day || 0)), time: props.at ?? null, draft: 600, tText: null, tOpen: false, walk: false, online: false, notes: '',
+      tq: '', trOpen: false, ti: 0, chosen: this.menu.filter((m) => pre.includes(m.name)), err: {} };
+    this.col = { hour: Array.from({ length: 12 }, (_, i) => i || 12), minute: Array.from({ length: 60 }, (_, i) => i), half: [0, 1] };
+    this.loops = { hour: 9, minute: 3, half: 1 };
+    this.settle = {};
+    this.items = {};
+    Object.keys(this.col).forEach((k) => { this.items[k] = Array.from({ length: this.col[k].length * this.loops[k] }, (_, i) => {
+      const v = this.col[k][i % this.col[k].length];
+      return { text: k === 'half' ? (v ? 'PM' : 'AM') : k === 'minute' ? String(v).padStart(2, '0') : String(v), pick: () => { if (!this.dragged) this.roll(k, i, true); } };
+    }); });
+    ['root', 'patient', 'time', 'treat', 'wheel'].forEach((k) => { this[k + 'Ref'] = (el) => { this[k + 'El'] = el; }; });
+  }
+  iso(off) { return new Date(Date.UTC(2026, 11, 29 + off)).toISOString().slice(0, 10); }
+  offset(iso) { return iso ? Math.round((Date.parse(iso) - Date.UTC(2026, 11, 29)) / 864e5) : null; }
+  clock(m) { const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }
+  parse(text) {
+    const m = /^\s*(\d{1,2})(?:[:. ]?(\d{2}))?\s*([ap])?\.?\s*m?\.?\s*$/i.exec(text);
+    if (!m) return null;
+    let h = +m[1];
+    const min = +(m[2] || 0), half = (m[3] || '').toLowerCase();
+    if (h > 23 || min > 59 || (half && (h < 1 || h > 12))) return null;
+    if (half) h = (h % 12) + (half === 'p' ? 12 : 0); else if (h >= 1 && h <= 7) h += 12;
+    return h * 60 + min;
+  }
+  // position of the wheels for a time of day, always in the middle copy so they can turn both ways
+  place(m) { const mid = (k) => Math.floor(this.loops[k] / 2) * this.col[k].length; return { hour: mid('hour') + (Math.floor(m / 60) % 12), minute: mid('minute') + (m % 60), half: m >= 720 ? 1 : 0 }; }
+  wheelEl2(k) { return this.wheelEl && this.wheelEl.querySelector('[data-wheel="' + k + '"]'); }
+  roll(k, i, smooth) {
+    const el = this.wheelEl2(k), max = this.items[k].length - 1;
+    if (!el) return;
+    this.goal = this.goal || {};
+    this.goal[k] = Math.max(0, Math.min(max, i));
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: this.goal[k] * 44, behavior: smooth && !calm ? 'smooth' : 'instant' });
+  }
+  sync(m) { const at = this.place(m); Object.keys(at).forEach((k) => this.roll(k, at[k], false)); }
+  scrolled(k) {
+    clearTimeout(this.settle[k]);
+    this.settle[k] = setTimeout(() => {
+      const el = this.wheelEl2(k);
+      if (!el || this.holding) return;
+      const len = this.col[k].length, i = Math.round(el.scrollTop / 44), v = i % len;
+      this.goal = { ...this.goal, [k]: i };
+      const d = this.state.draft, h = Math.floor(d / 60);
+      const next = k === 'minute' ? h * 60 + v : k === 'hour' ? (v + (h >= 12 ? 12 : 0)) * 60 + (d % 60) : (h % 12 + (v ? 12 : 0)) * 60 + (d % 60);
+      if (next !== d) this.setState((st) => ({ draft: next, time: next, tText: null, err: { ...st.err, time: '' } }));
+      const home = Math.floor(this.loops[k] / 2) * len + v;
+      if (this.loops[k] > 1 && Math.abs(home - i) >= len) this.roll(k, home, false);
+    }, 110);
+  }
+  grab(k, e) {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    const el = this.wheelEl2(k), y = e.clientY, top = el.scrollTop;
+    this.dragged = false;
+    const move = (ev) => {
+      if (!this.dragged && Math.abs(ev.clientY - y) < 5) return;
+      this.dragged = this.holding = true;
+      el.style.scrollSnapType = 'none';
+      el.scrollTop = top + y - ev.clientY;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      if (!this.dragged) return;
+      this.holding = false;
+      this.roll(k, Math.round(el.scrollTop / 44), true);
+      this.scrolled(k);
+      setTimeout(() => { el.style.scrollSnapType = 'y mandatory'; this.dragged = false; }, 260);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+  startAt() {
+    if (this.state.time !== null) return this.state.time;
+    return this.offset(this.state.date) === 0 ? Math.ceil((this.props.now ?? 1217) / 5) * 5 : 600;
+  }
+  openTime(then) {
+    if (this.state.tOpen) { if (then) then(); return; }
+    const draft = this.startAt();
+    this.setState({ ...this.shut(), tOpen: true, draft }, () => {
+      this.sync(draft);
+      if (this.wheelEl) this.wheelEl.scrollIntoView({ block: 'nearest' });
+      if (then) then();
+    });
+  }
+  done() { this.setState((st) => ({ time: st.draft, tText: null, tOpen: false, err: { ...st.err, time: '' } })); this.focus('time'); }
+  componentWillUnmount() { Object.values(this.settle).forEach(clearTimeout); }
+  componentDidMount() { if (this.props.focusFirst) this.focus(this.state.patient ? 'date' : 'patient'); }
+  focus(id) { const el = this.rootEl && this.rootEl.querySelector('#bk-' + id); if (el) el.focus(); }
+  shut() { return { pOpen: false, tOpen: false, trOpen: false }; }
+  renderVals() {
+    const s = this.state, p = this.props;
+    const set = (o) => this.setState(o);
+    const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+    const edge = (k) => (s.err[k] ? '#b42318' : '#dddce6');
+    const okay = (k) => ({ ...s.err, [k]: '' });
+
+    const q = s.pq.trim().toLowerCase(), digits = q.replace(/[\s+-]/g, '');
+    const found = this.people.filter((x) => !q || x.name.toLowerCase().includes(q) || (/^\d+$/.test(digits) && x.phone.replace(' ', '').includes(digits)));
+    const pickPatient = (x) => { this.setState({ ...this.shut(), patient: x, pq: '', err: okay('patient') }, () => this.focus('date')); };
+    const patients = found.map((x, i) => ({ ...x, id: 'bk-p' + i, on: i === s.pi, bg: i === s.pi ? '#f0edfb' : '#ffffff',
+      hover: () => { if (s.pi !== i) set({ pi: i }); }, pick: () => pickPatient(x) }));
+
+    const tq = s.tq.trim().toLowerCase();
+    const has = (x) => s.chosen.some((c) => c.name === x.name);
+    const hits = this.menu.filter((x) => !tq || x.name.toLowerCase().includes(tq));
+    const addTreat = (x) => { if (has(x)) return; this.setState({ chosen: [...s.chosen, x], tq: '', ti: 0, trOpen: false }, () => { this.focus('treat'); const box = this.rootEl && this.rootEl.querySelector('form > div'); if (box) box.scrollTop = box.scrollHeight; }); };
+    const treatments = hits.map((x, i) => { const added = has(x); return { ...x, id: 'bk-t' + i, added, on: i === s.ti, bg: i === s.ti ? '#f0edfb' : '#ffffff',
+      fg: added ? '#66646f' : '#1c1b22', cur: added ? 'default' : 'pointer', right: added ? 'Added' : rupees(x.price),
+      hover: () => { if (s.ti !== i) set({ ti: i }); }, pick: () => addTreat(x) }; });
+
+    const keys = (open, idx, list, pick) => (e) => {
+      const n = list.length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!s[open]) { set({ ...this.shut(), [open]: true, [idx]: 0 }); return; }
+        if (n) set({ [idx]: (s[idx] + (e.key === 'ArrowDown' ? 1 : n - 1)) % n });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (s[open] && list[s[idx]]) pick(list[s[idx]]);
+      }
+    };
+    const wheel = (k, name, now, min, max, text) => ({ key: k, name, now, min, max, text, items: this.items[k],
+      scroll: () => this.scrolled(k), grab: (e) => this.grab(k, e),
+      keydown: (e) => {
+        const by = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[e.key];
+        if (by) { e.preventDefault(); this.roll(k, ((this.goal || {})[k] ?? 0) + by, false); }
+        if (e.key === 'Enter') { e.preventDefault(); this.done(); }
+      } });
+    const dh = Math.floor(s.draft / 60);
+    const clashing = s.time === null ? [] : (p.taken || []).map((x) => x.split('|')).filter((x) => +x[0] === this.offset(s.date) && +x[1] === s.time);
+    const sw = (k) => ({ [k]: s[k], [k + 'Set']: (e) => set({ [k]: e.target.checked }), [k + 'Track']: s[k] ? '#5641ae' : '#85838f',
+      [k + 'Knob']: s[k] ? 'translateX(20px)' : 'translateX(0px)', [k + 'Edge']: s[k] ? '#cfc6f5' : '#e2e1e9', [k + 'Bg']: s[k] ? '#f6f4fd' : '#ffffff' });
+    const close = () => { if (p.onClose) p.onClose(); };
+    const errs = {};
+    ['patient', 'date', 'time'].forEach((k) => { errs[k + 'Err'] = s.err[k] || ''; errs[k + 'Bad'] = !!s.err[k]; errs[k + 'Edge'] = edge(k); });
+    const total = s.chosen.reduce((a, c) => a + c.price, 0);
+    return {
+      ...errs, ...sw('walk'), ...sw('online'),
+      rootRef: this.rootRef, patientRef: this.patientRef, timeRef: this.timeRef, treatRef: this.treatRef,
+      hold: (e) => e.preventDefault(),
+      noPatient: !s.patient, hasPatient: !!s.patient, pName: s.patient ? s.patient.name : '', pPhone: s.patient ? s.patient.phone : '', pInitials: s.patient ? s.patient.initials : '',
+      clearPatient: () => this.setState({ patient: null, pq: '', pi: 0 }, () => this.focus('patient')),
+      pq: s.pq, setPq: (e) => set({ ...this.shut(), pq: e.target.value, pOpen: true, pi: 0, err: okay('patient') }), pOpen: s.pOpen && !s.patient, pActive: s.pOpen ? 'bk-p' + s.pi : '',
+      patients, pNone: !found.length, patientShow: () => set({ ...this.shut(), pOpen: true }), patientKey: keys('pOpen', 'pi', found, pickPatient),
+      date: s.date, setDate: (e) => set({ date: e.target.value, err: { ...s.err, date: '', time: '' } }),
+      tOpen: s.tOpen, wheelRef: this.wheelRef, sheet: !!p.sheet, timeHint: p.sheet ? 'Select a time' : 'Type or select a time',
+      timeText: s.tText ?? (s.time === null ? '' : this.clock(s.time)), draftText: this.clock(s.draft),
+      wheels: [wheel('hour', 'Hour', dh % 12 || 12, 1, 12, String(dh % 12 || 12)), wheel('minute', 'Minute', s.draft % 60, 0, 59, String(s.draft % 60)), wheel('half', 'AM or PM', dh >= 12 ? 1 : 0, 0, 1, dh >= 12 ? 'PM' : 'AM')],
+      openTime: () => this.openTime(), doneTime: () => this.done(),
+      typeTime: (e) => { const v = e.target.value, m = this.parse(v); set({ tText: v, time: m, err: okay('time'), ...(m === null ? {} : { draft: m }) }); if (m !== null) this.sync(m); },
+      blurTime: () => { if (s.tText !== null && (s.time !== null || !s.tText.trim())) set({ tText: null }); },
+      timeKey: (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.openTime(() => { const el = this.wheelEl2('hour'); if (el) el.focus({ preventScroll: true }); }); }
+        if (e.key === 'Enter') { e.preventDefault(); if (s.tOpen && s.tText === null) this.done(); else set({ tOpen: false, ...(s.time === null ? {} : { tText: null }) }); }
+      },
+      clash: clashing.length ? clashing[0][2] + ' is already booked at ' + this.clock(s.time) : '',
+      notes: s.notes, setNotes: (e) => set({ notes: e.target.value }),
+      tq: s.tq, setTq: (e) => set({ ...this.shut(), tq: e.target.value, trOpen: true, ti: 0 }), trOpen: s.trOpen, trActive: s.trOpen ? 'bk-t' + s.ti : '', treatEdge: '#dddce6',
+      treatments, trNone: !hits.length, treatShow: () => set({ ...this.shut(), trOpen: true }), treatKey: keys('trOpen', 'ti', hits, addTreat),
+      hasTreat: s.chosen.length > 0, total: rupees(total),
+      chosen: s.chosen.map((c) => ({ ...c, priceText: rupees(c.price), removeLabel: 'Remove ' + c.name,
+        remove: () => { this.setState({ chosen: s.chosen.filter((x) => x.name !== c.name) }); this.focus('treat'); } })),
+      slide: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'transform .16s ease-out',
+      close,
+      onDown: (e) => {
+        const out = (el) => !el || !el.contains(e.target);
+        if ((s.pOpen && out(this.patientEl)) || (s.tOpen && out(this.timeEl)) || (s.trOpen && out(this.treatEl))) set(this.shut());
+      },
+      onKey: (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          if (s.pOpen || s.tOpen || s.trOpen) { set(this.shut()); if (s.tOpen) this.focus('time'); } else close();
+        }
+        if (e.key === 'Tab' && this.rootEl) {
+          if (s.pOpen || s.trOpen) set(this.shut());
+          const f = [...this.rootEl.querySelectorAll('button, input, textarea, [role=spinbutton]')].filter((x) => x.tabIndex >= 0 && !x.disabled), last = f[f.length - 1];
+          if (e.shiftKey && e.target === f[0]) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && e.target === last) { e.preventDefault(); f[0].focus(); }
+        }
+      },
+      submit: (e) => {
+        e.preventDefault();
+        const err = {}, off = this.offset(s.date);
+        if (!s.patient) err.patient = 'Choose a patient';
+        if (!s.date) err.date = 'Choose a date'; else if (off < 0) err.date = 'Choose today or a later date';
+        if (s.time === null) err.time = s.tText && s.tText.trim() ? 'Enter a time like 5:30 PM' : 'Choose a time';
+        else if (off === 0 && !s.walk && s.time < (p.now ?? 1217)) err.time = 'This time has already passed';
+        this.setState({ ...this.shut(), err });
+        const first = ['patient', 'date', 'time'].find((k) => err[k]);
+        if (first) { this.focus(first); return; }
+        if (p.onSave) p.onSave({ off, min: s.time, clock: this.clock(s.time), name: s.patient.name, phone: s.patient.phone, walk: s.walk, online: s.online,
+          notes: s.notes.trim(), treatments: s.chosen, total });
+      },
+      full: p.mode !== 'move', moving: p.mode === 'move', timeTitle: p.mode === 'move' ? 'New date and time' : 'Appointment details',
+      popPos: p.mode === 'move' ? 'relative' : 'absolute', popCol: p.mode === 'move' ? '1 / -1' : 'auto', popTop: p.mode === 'move' ? '-10px' : '76px', heading: p.mode === 'move' ? 'Reschedule' : 'Book appointment', action: p.mode === 'move' ? 'Save new time' : 'Book appointment',
+      maxH: p.maxH ?? 'none', boxH: p.sheet && p.mode !== 'move' ? '100%' : 'auto', radius: p.sheet ? '24px 24px 0 0' : '18px',
+      size: p.sheet ? '16px' : '15px', side: p.sheet ? '16px' : '28px', grow: p.sheet ? '1' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

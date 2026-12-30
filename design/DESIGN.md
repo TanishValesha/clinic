@@ -1,0 +1,194 @@
+# Glow Skin & Laser Clinic: design guide
+
+A clinic app for one doctor and one or more receptionists in India. Build the screens below with shadcn/ui, matching the pictures in `design/screens/`.
+
+## How to use this folder
+
+| File | Use it for |
+|---|---|
+| `screens/*.png` | What each screen must look like. `-desktop` is 1440px wide, `-phone` is 390px wide |
+| `theme.css` | Every colour, the radius and the font |
+| `prototype/*.html` | Exact spacing, sizes and wording. Read the inline styles |
+
+The prototype files use a private template format (`<x-dc>`, `<sc-for>`, `{{ }}`) and do not open by themselves in a browser. **Do not port that code.** Rebuild each screen with shadcn components. If a picture and this guide disagree, this guide wins on behaviour and the picture wins on looks.
+
+All names, phone numbers, health details and statistics in the pictures are sample data. Never hard-code them in components.
+
+## 1. Look
+
+- **Font:** Google Sans, from `@fontsource-variable/google-sans`. Weight 400 for text, 500 for headings, names and numbers. Never use 600 or 700.
+- **Sizes:** page title 32px (22px on phones), section title 17-18px, body 15px (16px inside phone forms), secondary text 14px, smallest text 13px. Phone bottom-menu labels are 12px.
+- **Numbers:** use `tabular-nums` for times, phones, prices and counts.
+- **Radius:** 10px for buttons and inputs, 12px for option cards, 14px for popovers and alert boxes, 18px for windows, 20px for the desktop page, 24px for the top corners of phone sheets.
+- **Heights:** controls are 44px in forms and on phones, 40-42px in desktop toolbars. Never below 44px on a phone.
+- **Lines, not boxes:** divide sections with 1px lines. Do not wrap every section in a Card, and do not add shadows except on popovers, windows and floating buttons.
+- **Navy (`primary`)** is for the main create or save action. **Violet (`brand`)** is for moving a visit forward, links and switches.
+- Avatars are initials in a rounded square, always lavender. No random colours.
+- Wording is plain and in sentence case.
+
+## 2. Page frame
+
+**Desktop:** lavender page background with 12px padding around one white rounded page.
+1. Top bar: logo, clinic name, notifications, settings.
+2. Menu row: Home, Schedule, Patients, Billing, Dues, Reports, Growth, More. The current page is a lavender pill. The main action button is on the right.
+3. Page title area on `muted`, then the white content.
+
+**Phone (below 768px):** no top menu. A fixed bottom menu has Home, Schedule, Patients, Dues, More. The page title and main action are at the top.
+
+Ask the owner for the original logo file. The one in the pictures is a low-quality crop.
+
+## 3. Components
+
+| Need | Use |
+|---|---|
+| Add patient, Book appointment, Reschedule | One form component shown in `Dialog` on desktop and `Drawer` (from the bottom) on phones |
+| Patient search, treatment search | `Combobox`, or `Popover` + `Command` |
+| Medical history | Multi-select built from `Popover` + checkboxes, with chosen items as `Badge` |
+| WhatsApp, walk-in, online | `Switch` |
+| Status | `Badge` with one variant per status |
+| Patient list on desktop | `Table` |
+| "..." menu | `DropdownMenu` |
+| Confirm cancelling | `AlertDialog`, or the small in-menu confirmation in picture 06b |
+| Confirmation messages | `Sonner` |
+| Date | `Popover` + `Calendar`, or a native date input |
+| Day dial, time wheel, visit progress, today's timeline | Custom components (sections 5, 6, 7, 4) |
+
+Icons are from `lucide-react`, 16-18px, stroke width 2.
+
+On phones a drawer leaves the top 72px of the page visible, scrolls inside, and keeps its buttons fixed at the bottom. If a partly filled form is dismissed, ask before discarding it.
+
+## 4. Home (`/`), pictures 01
+
+- Greeting that follows the time of day, today's date, **Add patient** and **Book appointment**.
+- **Today's timeline:** one box per appointment in time order, showing its time. Violet = completed, amber = waiting, stripes = coming up, grey = did not come. Clicking a box opens the appointment. One row on desktop, rows of six on phones. Leave out cancelled appointments.
+- **Four numbers** under it: Completed, Waiting now, Coming up, Did not come. Their small colour squares double as the key to the timeline.
+- **Waiting now** (status Arrived), longest wait first, on a tinted block: minutes waited, name, treatments, health alert, **Complete visit**. 30 minutes or more uses `wait-late`.
+- **Coming up** (status Booked, today): time, name, treatments, **Call**, **Mark as arrived**.
+- **Follow up:** missed or cancelled patients with no later booking: **Call**, **Rebook**. Rebook opens the booking window with the patient filled in.
+- **This week:** appointments per day Monday to Sunday, new and returning patients, five most booked treatments.
+- No money on this page.
+- These lists share the same columns: a fixed left column (92px desktop, 62px phone), then name, then actions.
+- Every list has an empty message, for example "Nobody is waiting right now".
+
+## 5. Schedule (`/schedule`), pictures 04
+
+- The date is the title, followed by a **Today** badge. On any other day the badge is replaced by **Back to today** (on phones, a floating button above the bottom menu).
+- **Day dial:** the selected day is large and navy in the centre, and the days on each side get smaller. 6 days each side on desktop, 3 on phones. Click a day to select it. Arrows move one day on desktop and one week on phones. Phones also swipe. Days with no bookings have stripes. Today is always labelled.
+- Appointments in time order: time, patient, treatments, status. The whole row opens the appointment.
+- Show all appointments for the day. The "Showing 6 of 11" footer is only there because the sample data was incomplete.
+- There is one doctor, so there are no doctor names, tabs or filters anywhere.
+
+## 6. Book appointment, pictures 05
+
+| Field | Rule |
+|---|---|
+| Patient | Required. Search by name or phone, showing both. Then a card with **Change**. Filled in when opened from a patient or from Rebook |
+| Date | Required. Today or later. Starts on the day being viewed |
+| Time | Required. Any minute. There are no slots |
+| Walk-in, Online | Two independent switches, both off by default |
+| Additional notes | Optional |
+| Treatments | Optional, one or more. Removable rows with price, total below. An added treatment shows "Added" and cannot be added twice |
+
+- **Never ask for a duration, doctor or category.**
+- **Time wheel:** hour, minute and AM/PM columns like a phone alarm. Hours and minutes loop. The button reads "Set 6:20 PM". Support swipe, mouse drag, scroll, click and arrow keys.
+- On desktop the time field also accepts typing: `1120am`, `5:30 pm`, `17:05`. Without AM or PM, 1-7 means PM and 8-11 means AM.
+- **Same time as another appointment:** show "Vikas Iyer is already booked at 11:20 AM". Warn only, do not block.
+- **Time already passed today:** block it, unless Walk-in is on.
+- After saving, go to that day in the schedule and show a confirmation.
+
+## 7. Appointment page (`/appointments/[id]`), pictures 06
+
+- Back link, name, status, Walk-in and Online tags, date, time, phone, **Call**, "..." menu and the main button.
+- **Progress:** Booked > Arrived > Completed. Main button: Booked shows **Mark as arrived**, Arrived shows **Complete visit**, Completed shows none.
+- **"..." menu:** Reschedule, Did not come, Cancel appointment (asks first), and Move back to the previous status. Completed, cancelled and missed visits only offer Move back.
+- Rescheduling to another day sets the status back to Booked.
+- **Health alerts:** allergies, conditions and current medicines. With nothing recorded, show "Nothing recorded yet. Check with the patient before treatment." Never write "None", because nothing recorded does not mean there are no allergies. On phones this comes before treatments.
+- Treatments (add, remove, total), editable notes, patient details and past visits.
+- Both the doctor and the receptionist can see everything here.
+- No payment, prescriptions or photos.
+
+## 8. Patients (`/patients`), pictures 02
+
+- Tabs: All, Pending dues, Opted out. Search by name, phone or locality. Sort by name, last visit or balance.
+- Desktop is a table, phone is a list.
+- **Collect** and **Balance due** are drawn, but billing is not designed yet. Do not build any payment flow.
+
+## 9. Add patient, pictures 03
+
+| Field | Rule |
+|---|---|
+| Full name | Required |
+| Phone number | Required, exactly 10 digits, shown with +91. Drop non-digits and a pasted +91 |
+| Gender | Required: Female, Male, Other |
+| Date of birth | Optional, not in the future |
+| Blood group | Optional: A+, A-, B+, B-, AB+, AB-, O+, O- |
+| Email address | Optional, checked only if filled in |
+| Locality | Optional |
+| Medical history | Optional, choose several |
+| Allergies, Current medications, Medical notes | Optional text |
+| Opt out of WhatsApp communication | Switch, **on by default** |
+
+- The line under the switch follows its state: "This patient won't get WhatsApp messages" or "This patient will get WhatsApp messages".
+- Sample medical conditions: diabetes, high blood pressure, thyroid disorder, asthma, heart disease, epilepsy, bleeding disorder, eczema, psoriasis, keloid scarring. Confirm the list with the owner.
+
+**Error messages:** "Enter the patient's full name", "Enter a 10-digit phone number", "Select a gender", "Enter an email like name@example.com", "Choose a patient", "Choose a date", "Choose a time". Show them under the field after submitting, focus the first one, and clear each as it is corrected.
+
+## 10. Data
+
+Suggested types. If the project already has a schema, keep it and map to it.
+
+```ts
+type Gender = "female" | "male" | "other"
+type BloodGroup = "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-"
+type AppointmentStatus = "booked" | "arrived" | "completed" | "no_show" | "cancelled"
+
+interface Patient {
+  id: string
+  fullName: string
+  phone: string // 10 digits
+  gender: Gender
+  dateOfBirth?: string // YYYY-MM-DD
+  bloodGroup?: BloodGroup
+  email?: string
+  locality?: string
+  medicalHistory: string[]
+  allergies?: string
+  currentMedications?: string
+  medicalNotes?: string
+  whatsappOptOut: boolean // default true in the form
+}
+
+interface Treatment { id: string; name: string; price: number | null } // rupees
+
+interface Appointment {
+  id: string
+  patientId: string
+  startsAt: string // ISO, shown in Asia/Kolkata
+  status: AppointmentStatus
+  isWalkIn: boolean
+  isOnline: boolean
+  notes?: string
+  treatments: { treatmentId: string; name: string; price: number | null }[] // price copied at booking
+  arrivedAt?: string // set on Mark as arrived, used for waiting time
+}
+```
+
+- Prices use `Intl.NumberFormat("en-IN")`, for example ₹14,160.
+- If any price is missing, show "Price missing" instead of a wrong total.
+- Patient records are private health data. Keep them behind sign-in, check access on the server, and keep them out of logs and URLs.
+
+## 11. Accessibility
+
+- Text contrast of at least 4.5:1. The theme colours already meet this, so do not lighten them.
+- Every input has a visible label, and every icon-only button has an `aria-label`.
+- Status is always written as text, never shown by colour alone.
+- Everything works by keyboard, with a visible focus ring.
+- Respect `prefers-reduced-motion`.
+
+## 12. Not decided yet: ask, do not invent
+
+- Billing, dues, payments and the Collect button
+- Patient profile page ("View profile" has no design yet)
+- Reports, Growth, Settings, More, Import and notifications
+- Full treatment list with prices
+- Whether treatments lock after a visit is completed

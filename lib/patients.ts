@@ -1,0 +1,167 @@
+import type { CreatePatientInput } from "@/lib/validations/patient.schema";
+
+export const PATIENTS_PER_PAGE = 10;
+
+export type PatientTab = "all" | "dues" | "optedOut";
+export type PatientSort = "name" | "lastVisit" | "balance";
+
+export interface PatientRow {
+  id: string;
+  name: string;
+  phone: string;
+  whatsappOptOut: boolean;
+  /** YYYY-MM-DD, or null if never visited. The API doesn't send this yet. */
+  lastVisit?: string | null;
+  /** Rupees. The API doesn't send this yet. */
+  balanceDue?: number;
+}
+
+export interface PatientQuery {
+  tab: PatientTab;
+  search: string;
+  page: number;
+  sort: { by: PatientSort; order: "asc" | "desc" } | null;
+}
+
+export interface PatientPage {
+  rows: PatientRow[];
+  total: number;
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+}
+
+/** Sorts the API supports. Add the others here once the API has them. */
+const sortParams: Partial<Record<PatientSort, string>> = { name: "name" };
+
+export const canSortBy = (sort: PatientSort) => sort in sortParams;
+
+/** "96550 44651" and "+91 96550" have to match the digits we store. */
+function normaliseSearch(search: string) {
+  const text = search.trim();
+
+  return /^\+?[\d\s-]+$/.test(text)
+    ? text.replace(/^\+91/, "").replace(/\D/g, "")
+    : text;
+}
+
+async function requestPage(
+  { search, sort }: PatientQuery,
+  page: number,
+  limit: number,
+  signal: AbortSignal
+): Promise<PatientPage> {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  const text = normaliseSearch(search);
+  if (text) params.set("search", text);
+
+  const sortBy = sort && sortParams[sort.by];
+  if (sortBy) {
+    params.set("sortBy", sortBy);
+    params.set("order", sort.order);
+  }
+
+  const response = await fetch(`/api/patient?${params}`, { signal });
+  if (!response.ok) {
+    throw new ApiError("Failed to load patients", response.status);
+  }
+
+  const body = await response.json();
+  return { rows: body.data, total: body.pagination.total };
+}
+
+export async function fetchPatients(
+  query: PatientQuery,
+  signal: AbortSignal
+): Promise<PatientPage> {
+  // There is no billing data yet, so there is nobody to list
+  if (query.tab === "dues") return { rows: [], total: 0 };
+
+  if (query.tab === "all") {
+    return requestPage(query, query.page, PATIENTS_PER_PAGE, signal);
+  }
+
+  // The API can't filter by opt-out yet, so read every page and filter here
+  const all: PatientRow[] = [];
+  for (let page = 1; ; page++) {
+    const { rows, total } = await requestPage(query, page, 100, signal);
+    all.push(...rows);
+    if (rows.length === 0 || all.length >= total) break;
+  }
+
+  const optedOut = all.filter((patient) => patient.whatsappOptOut);
+  const start = (query.page - 1) * PATIENTS_PER_PAGE;
+
+  return {
+    rows: optedOut.slice(start, start + PATIENTS_PER_PAGE),
+    total: optedOut.length,
+  };
+}
+
+export async function createPatient(input: CreatePatientInput) {
+  const response = await fetch("/api/patient", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(body?.message ?? "Request failed", response.status);
+  }
+
+  return body.data as PatientRow;
+}
+
+export function initials(name: string) {
+  const words = name.trim().split(/\s+/);
+  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+
+  return picked.map((word) => word.charAt(0).toUpperCase()).join("");
+}
+
+export function formatPhone(phone: string) {
+  return phone.replace(/^(\d{5})(\d{5})$/, "$1 $2");
+}
+
+const rupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+});
+
+export const formatRupees = (amount: number) => rupees.format(amount);
+
+/** Today in India as YYYY-MM-DD. */
+export function todayInIndia() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+}
+
+export function formatLastVisit(date: string) {
+  const day = Date.parse(`${date}T00:00:00Z`);
+  const daysAgo =
+    (Date.parse(`${todayInIndia()}T00:00:00Z`) - day) / 86_400_000;
+
+  if (daysAgo === 0) return "Today";
+  if (daysAgo === 1) return "Yesterday";
+
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(day);
+}

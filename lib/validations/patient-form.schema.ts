@@ -1,0 +1,132 @@
+import { z } from "zod";
+
+import { todayInIndia } from "@/lib/patients";
+import type { CreatePatientInput } from "@/lib/validations/patient.schema";
+
+type StoredCondition = NonNullable<
+  CreatePatientInput["medicalHistory"]
+>[number];
+type StoredBloodGroup = NonNullable<CreatePatientInput["bloodGroup"]>;
+
+/** `stored` is missing where the database has no matching value yet. */
+export const conditions: { label: string; stored?: StoredCondition }[] = [
+  { label: "Diabetes", stored: "DIABETES" },
+  { label: "High blood pressure", stored: "BP" },
+  { label: "Thyroid disorder", stored: "THYROID" },
+  { label: "Asthma", stored: "ASTHMA" },
+  { label: "Heart disease", stored: "HEART_DISEASE" },
+  { label: "Epilepsy" },
+  { label: "Bleeding disorder" },
+  { label: "Eczema" },
+  { label: "Psoriasis" },
+  { label: "Keloid scarring", stored: "KELOID_TENDENCY" },
+];
+
+export const genders = [
+  { value: "FEMALE", label: "Female" },
+  { value: "MALE", label: "Male" },
+  { value: "OTHER", label: "Other" },
+] as const;
+
+export const bloodGroups: { value: StoredBloodGroup; label: string }[] = [
+  { value: "A_POS", label: "A+" },
+  { value: "A_NEG", label: "A−" },
+  { value: "B_POS", label: "B+" },
+  { value: "B_NEG", label: "B−" },
+  { value: "AB_POS", label: "AB+" },
+  { value: "AB_NEG", label: "AB−" },
+  { value: "O_POS", label: "O+" },
+  { value: "O_NEG", label: "O−" },
+];
+
+const emailError = "Enter an email like name@example.com";
+
+export const patientFormSchema = z.object({
+  name: z.string().trim().min(2, "Enter the patient’s full name").max(255),
+  phone: z.string().regex(/^\d{10}$/, "Enter a 10-digit phone number"),
+  gender: z
+    .enum(["", "FEMALE", "MALE", "OTHER"])
+    .refine((value): boolean => value !== "", "Select a gender"),
+  birthdate: z
+    .string()
+    .refine(
+      (date) => date === "" || date <= todayInIndia(),
+      "Date of birth can’t be in the future"
+    ),
+  bloodGroup: z.string(),
+  email: z
+    .string()
+    .trim()
+    .refine(
+      (email) => email === "" || z.email().safeParse(email).success,
+      emailError
+    ),
+  locality: z.string().trim().max(255),
+  medicalHistory: z.array(z.string()),
+  allergies: z.string().trim(),
+  currentMeds: z.string().trim(),
+  medicalNotes: z.string().trim(),
+  whatsappOptOut: z.boolean(),
+});
+
+export type PatientFormValues = z.infer<typeof patientFormSchema>;
+
+export const emptyPatient: PatientFormValues = {
+  name: "",
+  phone: "",
+  gender: "",
+  birthdate: "",
+  bloodGroup: "",
+  email: "",
+  locality: "",
+  medicalHistory: [],
+  allergies: "",
+  currentMeds: "",
+  medicalNotes: "",
+  whatsappOptOut: true,
+};
+
+/** Keeps the digits and drops a pasted +91 or leading 0. */
+export function cleanPhone(text: string) {
+  let digits = text.replace(/\D/g, "");
+
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+
+  return digits.slice(0, 10);
+}
+
+export function toPatientInput(
+  values: PatientFormValues
+): CreatePatientInput {
+  const chosen = conditions.filter(({ label }) =>
+    values.medicalHistory.includes(label)
+  );
+  const medicalHistory = chosen.flatMap(({ stored }) => stored ?? []);
+
+  // Conditions the database can't store yet are written into the notes,
+  // so that no health information is lost
+  const unstored = chosen.filter(({ stored }) => !stored);
+  const notes = [values.medicalNotes];
+  if (unstored.length > 0) {
+    medicalHistory.push("OTHER");
+    notes.push(
+      `Other conditions: ${unstored.map(({ label }) => label).join(", ")}`
+    );
+  }
+
+  return {
+    name: values.name,
+    phone: values.phone,
+    gender: values.gender as CreatePatientInput["gender"],
+    birthdate: values.birthdate || null,
+    bloodGroup: (values.bloodGroup || null) as StoredBloodGroup | null,
+    email: values.email || null,
+    locality: values.locality || null,
+    medicalHistory,
+    allergies: values.allergies || null,
+    currentMeds: values.currentMeds || null,
+    medicalNotes: notes.filter(Boolean).join("\n") || null,
+    whatsappOptOut: values.whatsappOptOut,
+  };
+}

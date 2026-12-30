@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add patient form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8eaa48475124fd4e4ec49695a9a3c321) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8720125ae85dd740e0bcb78e27dfb127) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+body{margin:0}
+</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="ap-title" ref="{{ rootRef }}" onKeyDown="{{ onKey }}" onMouseDown="{{ onDown }}" style="box-sizing: border-box; width: 100%; height: {{ boxH }}; max-height: {{ maxH }}; display: flex; flex-direction: column; overflow: hidden; border-radius: {{ radius }}; background: #ffffff; color: #1c1b22; font-family: 'Google Sans', system-ui, sans-serif; font-size: {{ size }}; line-height: 20px; text-align: left">
+<div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 12px {{ side }}; border-bottom: 1px solid #ececf1; background: #f9f9f9">
+<div style="flex: 1; min-width: 0"><h2 id="ap-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500">Add patient</h2><div style="font-size: 14px; color: #66646f">Fields marked <span style="color: #b42318">*</span> are required</div></div>
+<button type="button" aria-label="Close" onClick="{{ close }}" style="width: 44px; height: 44px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<form novalidate="" onSubmit="{{ submit }}" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 {{ side }}">
+<section aria-label="Personal information" style="display: flex; flex-wrap: wrap; gap: 14px 28px; padding: 16px 0; border-bottom: 1px solid #ececf1"><div style="flex: 1 1 170px"><h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 500">Personal information</h3></div><div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px"><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-name" style="font-size: 14px; line-height: 20px; color: #3b3a43">Full name <span aria-hidden="true" style="color: #b42318">*</span></label><input id="ap-name" type="text" value="{{ name }}" onInput="{{ nameSet }}" aria-invalid="{{ nameBad }}" aria-describedby="ap-name-err" required autocomplete="off" style="font: inherit; height: 44px; padding: 0 12px; border: 1px solid {{ nameEdge }}; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"><sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><div id="ap-name-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ nameErr }}</div></sc-if></div><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-phone" style="font-size: 14px; line-height: 20px; color: #3b3a43">Phone number <span aria-hidden="true" style="color: #b42318">*</span></label><div style="position: relative"><span aria-hidden="true" style="position: absolute; left: 12px; top: 12px; color: #66646f">+91</span><input id="ap-phone" type="tel" value="{{ phone }}" onInput="{{ phoneSet }}" aria-invalid="{{ phoneBad }}" aria-describedby="ap-phone-err" required inputmode="numeric" autocomplete="off" style="font: inherit; height: 44px; padding: 0 12px 0 48px; border: 1px solid {{ phoneEdge }}; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"></div><sc-if value="{{ phoneErr }}" hint-placeholder-val="{{ false }}"><div id="ap-phone-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ phoneErr }}</div></sc-if></div></div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 16px"><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-gender" style="font-size: 14px; line-height: 20px; color: #3b3a43">Gender <span aria-hidden="true" style="color: #b42318">*</span></label><div style="position: relative"><select id="ap-gender" required aria-invalid="{{ genderBad }}" aria-describedby="ap-gender-err" value="{{ gender }}" onChange="{{ genderSet }}" style="height: 44px; padding: 0 34px 0 12px; border: 1px solid {{ genderEdge }}; appearance: none; font: inherit; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"><option value="">Select</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#66646f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 14px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></div><sc-if value="{{ genderErr }}" hint-placeholder-val="{{ false }}"><div id="ap-gender-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ genderErr }}</div></sc-if></div><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-dob" style="font-size: 14px; line-height: 20px; color: #3b3a43">Date of birth</label><input id="ap-dob" type="date" value="{{ dob }}" onInput="{{ dobSet }}" max="{{ today }}" style="font: inherit; height: 44px; padding: 0 12px; border: 1px solid #dddce6; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"></div><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-blood" style="font-size: 14px; line-height: 20px; color: #3b3a43">Blood group</label><div style="position: relative"><select id="ap-blood" value="{{ blood }}" onChange="{{ bloodSet }}" style="height: 44px; padding: 0 34px 0 12px; border: 1px solid #dddce6; appearance: none; font: inherit; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"><option value="">Select</option><option value="A+">A+</option><option value="A−">A−</option><option value="B+">B+</option><option value="B−">B−</option><option value="AB+">AB+</option><option value="AB−">AB−</option><option value="O+">O+</option><option value="O−">O−</option></select><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#66646f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 14px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></div></div></div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px"><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-email" style="font-size: 14px; line-height: 20px; color: #3b3a43">Email address</label><input id="ap-email" type="email" value="{{ email }}" onInput="{{ emailSet }}" aria-invalid="{{ emailBad }}" aria-describedby="ap-email-err" autocomplete="off" style="font: inherit; height: 44px; padding: 0 12px; border: 1px solid {{ emailEdge }}; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"><sc-if value="{{ emailErr }}" hint-placeholder-val="{{ false }}"><div id="ap-email-err" style="font-size: 13px; line-height: 18px; color: #b42318">{{ emailErr }}</div></sc-if></div><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-locality" style="font-size: 14px; line-height: 20px; color: #3b3a43">Locality</label><input id="ap-locality" type="text" value="{{ locality }}" onInput="{{ localitySet }}" autocomplete="off" style="font: inherit; height: 44px; padding: 0 12px; border: 1px solid #dddce6; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"></div></div></div></section>
+<section aria-label="Medical information" style="display: flex; flex-wrap: wrap; gap: 14px 28px; padding: 16px 0; border-bottom: 1px solid #ececf1"><div style="flex: 1 1 170px"><h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 500">Medical information</h3></div><div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div ref="{{ histRef }}" style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<span id="ap-hist-label" style="font-size: 14px; line-height: 20px; color: #3b3a43">Medical history</span>
+<button type="button" id="ap-hist" aria-labelledby="ap-hist-label ap-hist" aria-expanded="{{ histOpen }}" onClick="{{ histToggle }}" style="position: relative; min-height: 44px; padding: 7px 38px 7px 12px; border: 1px solid #dddce6; text-align: left; font: inherit; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22">
+<sc-if value="{{ histNone }}" hint-placeholder-val="{{ true }}"><span style="color: #66646f">Select conditions</span></sc-if>
+<sc-for list="{{ picked }}" as="c" hint-placeholder-count="0"><span style="padding: 3px 9px; border-radius: 7px; background: #e9e6f6; color: #4a3799; font-size: 14px; line-height: 20px">{{ c.name }}</span></sc-for>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#66646f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 14px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ histOpen }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-labelledby="ap-hist-label" style="position: absolute; z-index: 5; top: 100%; left: 0; right: 0; margin-top: 6px; box-sizing: border-box; max-height: 236px; overflow-y: auto; padding: 6px; border: 1px solid #dddce6; border-radius: 12px; background: #ffffff; box-shadow: 0 12px 32px rgba(30,26,70,.16); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr))">
+<sc-for list="{{ conditions }}" as="c" hint-placeholder-count="10"><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{ c.bg }}"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.toggle }}" style="width: 18px; height: 18px; margin: 0; accent-color: #5641ae; flex: none"><span>{{ c.name }}</span></label></sc-for>
+</div>
+</sc-if>
+</div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px"><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-allergies" style="font-size: 14px; line-height: 20px; color: #3b3a43">Allergies</label><textarea id="ap-allergies" placeholder="Medicines, food, latex" value="{{ allergies }}" onInput="{{ allergiesSet }}" style="display: block; height: 68px; min-height: 68px; padding: 10px 12px; border: 1px solid #dddce6; resize: vertical; font: inherit; line-height: 22px; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"></textarea></div><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-meds" style="font-size: 14px; line-height: 20px; color: #3b3a43">Current medications</label><textarea id="ap-meds" placeholder="Name and dose" value="{{ meds }}" onInput="{{ medsSet }}" style="display: block; height: 68px; min-height: 68px; padding: 10px 12px; border: 1px solid #dddce6; resize: vertical; font: inherit; line-height: 22px; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"></textarea></div></div><div style="min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ap-notes" style="font-size: 14px; line-height: 20px; color: #3b3a43">Medical notes</label><textarea id="ap-notes" value="{{ notes }}" onInput="{{ notesSet }}" style="display: block; height: 68px; min-height: 68px; padding: 10px 12px; border: 1px solid #dddce6; resize: vertical; font: inherit; line-height: 22px; width: 100%; box-sizing: border-box; border-radius: 10px; background: #ffffff; color: #1c1b22"></textarea></div></div></section>
+<section aria-label="Communication preferences" style="display: flex; flex-wrap: wrap; gap: 14px 28px; padding: 16px 0; border-bottom: 0px solid #ececf1"><div style="flex: 1 1 170px"><h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 500">Communication preferences</h3></div><div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><label style="display: flex; align-items: center; gap: 14px; min-height: 44px; cursor: pointer"><span style="position: relative; display: block; width: 46px; height: 26px; flex: none"><input type="checkbox" role="switch" aria-describedby="ap-optout-note" checked="{{ optOut }}" onChange="{{ optOutSet }}" style="appearance: none; -webkit-appearance: none; display: block; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: {{ switchBg }}; cursor: pointer; transition: background-color .16s"><span aria-hidden="true" style="position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(30,26,70,.35); pointer-events: none; transform: {{ knob }}; transition: {{ slide }}"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span>Opt out of WhatsApp communication</span><span id="ap-optout-note" style="font-size: 13px; line-height: 18px; color: #66646f">{{ optOutNote }}</span></span></label></div></section>
+</div>
+<div style="flex: none; display: flex; justify-content: flex-end; gap: 10px; padding: 12px {{ side }}; border-top: 1px solid #ececf1; background: #ffffff">
+<button type="button" onClick="{{ close }}" style="flex: {{ grow }}; height: 44px; padding: 0 18px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font: inherit; cursor: pointer">Cancel</button>
+<button type="submit" style="flex: {{ grow }}; height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font: inherit; cursor: pointer">Add patient</button>
+</div>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onSave":{"editor":null},"focusFirst":{"editor":null},"sheet":{"editor":null},"maxH":{"editor":null},"$preview":{"width":920,"height":816}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { v: { name: '', phone: '', gender: '', dob: '', blood: '', email: '', locality: '', allergies: '', meds: '', notes: '' }, history: [], optOut: true, histOpen: false, err: {} };
+    this.histRef = (el) => { this.hist = el; };
+    this.rootRef = (el) => { this.root = el; };
+  }
+  componentDidMount() {
+    if (this.props.focusFirst) this.focus('name');
+  }
+  focus(id) {
+    const el = this.root && this.root.querySelector('#ap-' + id);
+    if (el) el.focus();
+  }
+  check() {
+    const v = this.state.v, err = {};
+    if (!v.name.trim()) err.name = 'Enter the patient’s full name';
+    if (v.phone.length !== 10) err.phone = v.phone ? 'Phone number needs 10 digits, you entered ' + v.phone.length : 'Enter a 10-digit phone number';
+    if (!v.gender) err.gender = 'Select a gender';
+    if (v.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) err.email = 'Enter an email like name@example.com';
+    return err;
+  }
+  renderVals() {
+    const s = this.state, p = this.props;
+    const out = {};
+    Object.keys(s.v).forEach((k) => {
+      out[k] = s.v[k];
+      out[k + 'Set'] = (e) => {
+        let x = e.target.value;
+        if (k === 'phone') {
+          x = x.replace(/\D/g, '');
+          if (x.length === 12 && x.startsWith('91')) x = x.slice(2);
+          x = x.slice(0, 10);
+        }
+        this.setState((st) => ({ v: { ...st.v, [k]: x }, err: { ...st.err, [k]: '' } }));
+      };
+      out[k + 'Err'] = s.err[k] || '';
+      out[k + 'Bad'] = !!s.err[k];
+      out[k + 'Edge'] = s.err[k] ? '#b42318' : '#dddce6';
+    });
+    const list = ['Diabetes', 'High blood pressure', 'Thyroid disorder', 'Asthma', 'Heart disease', 'Epilepsy', 'Bleeding disorder', 'Eczema', 'Psoriasis', 'Keloid scarring'];
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const close = () => { if (p.onClose) p.onClose(); };
+    return {
+      ...out,
+      today: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()),
+      histRef: this.histRef, rootRef: this.rootRef,
+      histOpen: s.histOpen, histNone: s.history.length === 0,
+      histToggle: () => this.setState({ histOpen: !s.histOpen }),
+      picked: s.history.map((name) => ({ name })),
+      conditions: list.map((name) => {
+        const on = s.history.includes(name);
+        return { name, on, bg: on ? '#f2f1fb' : 'transparent',
+          toggle: () => this.setState({ history: on ? s.history.filter((x) => x !== name) : [...s.history, name] }) };
+      }),
+      switchBg: s.optOut ? '#5641ae' : '#85838f', knob: s.optOut ? 'translateX(20px)' : 'translateX(0px)',
+      slide: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'transform .16s ease-out',
+      optOutNote: s.optOut ? 'This patient won’t get WhatsApp messages' : 'This patient will get WhatsApp messages',
+      optOut: s.optOut, optOutSet: (e) => this.setState({ optOut: e.target.checked }),
+      close,
+      onDown: (e) => { if (s.histOpen && this.hist && !this.hist.contains(e.target)) this.setState({ histOpen: false }); },
+      onKey: (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          if (s.histOpen) { this.setState({ histOpen: false }); this.focus('hist'); } else close();
+        }
+        if (e.key === 'Tab' && this.root) {
+          const f = this.root.querySelectorAll('button, input, select, textarea');
+          const last = f[f.length - 1];
+          if (e.shiftKey && e.target === f[0]) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && e.target === last) { e.preventDefault(); f[0].focus(); }
+        }
+      },
+      submit: (e) => {
+        e.preventDefault();
+        const err = this.check();
+        const first = ['name', 'phone', 'gender', 'email'].find((k) => err[k]);
+        this.setState({ err, histOpen: false });
+        if (first) { this.focus(first); return; }
+        if (p.onSave) p.onSave({ ...s.v, name: s.v.name.trim(), history: s.history, optOut: s.optOut });
+      },
+      maxH: p.maxH ?? 'none', boxH: p.sheet ? '100%' : 'auto', radius: p.sheet ? '24px 24px 0 0' : '18px',
+      size: p.sheet ? '16px' : '15px', side: p.sheet ? '16px' : '28px', grow: p.sheet ? '1' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

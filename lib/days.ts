@@ -51,6 +51,10 @@ export function addDays(day: string, count: number) {
   return date.toISOString().slice(0, 10);
 }
 
+/** How many days the second day is after the first. */
+export const daysBetween = (from: string, to: string) =>
+  Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
+
 /** The Monday of the week a day is in. */
 export const startOfWeek = (day: string) =>
   addDays(day, -((toDate(day).getUTCDay() + 6) % 7));

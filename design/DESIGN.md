@@ -1,4 +1,4 @@
-# Glow Skin & Laser Clinic: design guide
+# The Daily Derma: design guide
 
 A clinic app for one doctor and one or more receptionists in India. Build the screens below with shadcn/ui, matching the pictures in `design/screens/`.
 
@@ -31,11 +31,11 @@ All names, phone numbers, health details and statistics in the pictures are samp
 **Desktop:** one white page that fills the window, without a coloured border around it. The pictures still show the old lavender border.
 1. Top bar: logo, clinic name, notifications, settings.
 2. Menu row: Home, Schedule, Patients, Billing, Dues, Reports, Growth, More. The current page is a lavender pill. The main action button is on the right.
-3. Page title area on `muted`, then the white content.
+3. Page title area on `muted`, then the white content. On Home, Schedule and Patients, the section's menu icon stands before the title (desktop only).
 
 **Phone (below 768px):** no top menu. A fixed bottom menu has Home, Schedule, Patients, Dues, More. The page title and main action are at the top.
 
-Ask the owner for the original logo file. The one in the pictures is a low-quality crop.
+The logo is `public/logo.png`. The pictures show an older logo and clinic name.
 
 ## 3. Components
 
@@ -51,7 +51,7 @@ Ask the owner for the original logo file. The one in the pictures is a low-quali
 | Confirm cancelling | `AlertDialog`, or the small in-menu confirmation in picture 06b |
 | Confirmation messages | `Sonner` |
 | Date | `Popover` + `Calendar`, or a native date input |
-| Day dial, time wheel, visit progress, today's timeline | Custom components (sections 5, 6, 7, 4) |
+| Day dial, time wheel, visit progress, today's timeline, visit path | Custom components (sections 5, 6, 7, 4, 10) |
 
 Icons are from `lucide-react`, 16-18px, stroke width 2.
 
@@ -133,7 +133,23 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 
 **Error messages:** "Enter the patient's full name", "Enter a 10-digit phone number", "Select a gender", "Enter an email like name@example.com", "Choose a patient", "Choose a date", "Choose a time". Show them under the field after submitting, focus the first one, and clear each as it is corrected.
 
-## 10. Data
+## 10. Patient profile (`/patients/[id]`), pictures 07
+
+- Opens from the Patients list and from **View profile** on an appointment.
+- **Top:** back link, initials, name, gender, age, blood group, phone, and the allergy line. With no allergies recorded, show "Allergies not recorded". Actions: **WhatsApp**, **Call**, edit, and **Book appointment** with this patient filled in.
+- **WhatsApp** opens `https://wa.me/91<phone>`. If the patient opted out, disable it and label it "WhatsApp off".
+- **Visit path (custom component):** one point per appointment in date order, whatever its status, equally spaced, joined by a curved line. Violet tick = completed, white X = did not come, grey = cancelled, clock = booked. When there are more on one day, the time is shown too. The selected point has a ring. A dotted line leads to the next visit. It doesn't pulse. With nothing booked, it leads to a dashed **Book** point. It scrolls sideways when there is no room and starts at the latest visit. The line draws itself once on load. No motion with `prefers-reduced-motion`.
+- The height of the points is decoration only and carries no data.
+- Title: "9 visits since February". With 3 or more completed visits, also "Usually comes every 6 weeks" (average gap between completed visits, in weeks).
+- **Previous visit** panel: the selected visit's date, time, status, treatments and note, with arrows to step through visits. Selecting a point on the path changes it. Titles: "Previous visit" for the latest, "Visit 5 of 9" for others, "Missed visit" for a no-show.
+- **Next visit** panel, navy: "Today", "Tomorrow" or "In 2 days", full date and time, treatment, **Reschedule**. With nothing booked: "Nothing booked", a suggested date from the usual gap when known, and **Book next visit**.
+- **Appointments** list with filters All, Upcoming, Visits, Missed. Newest first, five rows, then "Show all 11". A row shows the treatment with its Walk-in or Online tag after a vertical bar (violet, or grey for cancelled and missed ones), and the treatment total on desktop (not for cancelled or missed ones). It opens the appointment.
+- **Details**, with "Not recorded" for anything missing, and the WhatsApp opt-out switch.
+- **Treatments so far:** a count per treatment with a bar. Treatments have no icons anywhere; the pictures still show them. Show it from two completed visits.
+- On phones, Next visit comes before Previous visit, and WhatsApp, Call and Book stay fixed at the bottom.
+- Do not add tags such as Loyal, print slip, invoices, prescriptions, consent forms, packages or scans.
+
+## 11. Data
 
 Suggested types. If the project already has a schema, keep it and map to it.
 
@@ -177,7 +193,7 @@ interface Appointment {
 - If any price is missing, show "Price missing" instead of a wrong total.
 - Patient records are private health data. Keep them behind sign-in, check access on the server, and keep them out of logs and URLs.
 
-## 11. Accessibility
+## 12. Accessibility
 
 - Text contrast of at least 4.5:1. The theme colours already meet this, so do not lighten them.
 - Every input has a visible label, and every icon-only button has an `aria-label`.
@@ -185,10 +201,10 @@ interface Appointment {
 - Everything works by keyboard, with a visible focus ring.
 - Respect `prefers-reduced-motion`.
 
-## 12. Not decided yet: ask, do not invent
+## 13. Not decided yet: ask, do not invent
 
 - Billing, dues, payments and the Collect button
-- Patient profile page ("View profile" has no design yet)
+- Editing a patient (use the Add patient form with the values filled in, unless the owner says otherwise)
 - Reports, Growth, Settings, More, Import and notifications
 - Full treatment list with prices
 - Whether treatments lock after a visit is completed

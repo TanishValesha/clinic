@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Logo } from "@/components/layout/logo";
 import { PageFrame } from "@/components/layout/page-frame";
+import { PageIcon } from "@/components/layout/page-icon";
 import { AddPatientWindow } from "@/components/patients/add-patient-window";
 import {
   PatientPhoneList,
@@ -199,7 +200,8 @@ export function PatientsScreen() {
         <div className="sticky top-0 z-10 border-b bg-muted md:contents">
           <div className="flex items-center gap-3 px-4 pt-4 md:min-h-[87px] md:justify-between md:border-b md:bg-muted md:px-7 md:pt-6 md:pb-[22px]">
             <Logo className="md:hidden" />
-            <h1 className="flex-1 text-[22px] leading-[26px] font-medium tracking-[-0.02em] md:text-[32px] md:leading-[38px] md:tracking-normal">
+            <h1 className="md:flex md:items-center md:gap-3 flex-1 text-[22px] leading-[26px] font-medium tracking-[-0.02em] md:text-[32px] md:leading-[38px] md:tracking-normal">
+              <PageIcon section="patients" />
               Patients
             </h1>
             <Button

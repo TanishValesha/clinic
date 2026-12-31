@@ -5,7 +5,6 @@ import { useState } from "react";
 import { AppointmentColumns } from "@/components/appointment/appointment-columns";
 import {
   AppointmentHeader,
-  type BackTo,
   DesktopBackLink,
   PhoneTopBar,
 } from "@/components/appointment/appointment-header";
@@ -27,6 +26,7 @@ import {
   fetchAppointment,
   fetchPastVisits,
 } from "@/lib/appointments";
+import { type BackLink, profileFromAppointment } from "@/lib/back-links";
 import { ApiError, fetchPatient } from "@/lib/patients";
 import { formatTime } from "@/lib/times";
 
@@ -37,7 +37,7 @@ function LoadError({
 }: {
   error: unknown;
   onRetry: () => void;
-  backTo: BackTo;
+  backTo: BackLink;
 }) {
   const isMissing =
     error instanceof ApiError && (error.status === 404 || error.status === 400);
@@ -73,7 +73,7 @@ function Visit({
   onChange,
 }: {
   appointment: AppointmentDetails;
-  backTo: BackTo;
+  backTo: BackLink;
   /** Shows what has changed, after it was saved. */
   onChange: (change: Partial<AppointmentDetails>) => void;
 }) {
@@ -120,7 +120,10 @@ function Visit({
         aside={
           <>
             <HealthAlerts patient={record} className="max-lg:-order-1" />
-            <PatientDetails patient={record} />
+            <PatientDetails
+              patient={record}
+              profileHref={profileFromAppointment(id, patient.id, backTo)}
+            />
             <PastVisits visits={pastVisits} />
           </>
         }
@@ -158,7 +161,7 @@ export function AppointmentScreen({
 }: {
   id: string;
   /** The page it was opened from. */
-  backTo: BackTo;
+  backTo: BackLink;
 }) {
   const {
     data: appointment,

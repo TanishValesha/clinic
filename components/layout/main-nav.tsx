@@ -1,21 +1,19 @@
 "use client";
 
 import {
-  Calendar,
   ChartColumn,
-  House,
   LayoutGrid,
   type LucideIcon,
   Menu,
   ReceiptText,
   TrendingUp,
-  Users,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentType, Suspense } from "react";
 
+import { sectionIcons } from "@/components/layout/page-icon";
 import { notAvailable } from "@/lib/not-available";
 import { cn } from "@/lib/utils";
 
@@ -28,16 +26,16 @@ interface NavItem {
   also?: string;
 }
 
-const home: NavItem = { label: "Home", icon: House, href: "/" };
+const home: NavItem = { label: "Home", icon: sectionIcons.home, href: "/" };
 const schedule: NavItem = {
   label: "Schedule",
-  icon: Calendar,
+  icon: sectionIcons.schedule,
   href: "/schedule",
   also: "/appointments",
 };
 const patients: NavItem = {
   label: "Patients",
-  icon: Users,
+  icon: sectionIcons.patients,
   href: "/patients",
 };
 const dues: NavItem = { label: "Dues", icon: Wallet };

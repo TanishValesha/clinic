@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
+import Link from "next/link";
 
 import { PatientAvatar } from "@/components/patients/patient-avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -22,7 +23,7 @@ import {
 } from "@/lib/patients";
 import { cn } from "@/lib/utils";
 
-const openProfile = () => notAvailable("The patient profile");
+const profileHref = ({ id }: PatientRow) => `/patients/${id}`;
 
 /** Shown where the API doesn't send a value yet. */
 function Unknown() {
@@ -128,7 +129,7 @@ export function PatientTable({
         {patients.map((patient) => (
           <TableRow
             key={patient.id}
-            className="h-[60px] border-row-border hover:bg-surface-tint/50 [tbody_&:last-child]:border-b"
+            className="relative h-[60px] border-row-border hover:bg-surface-tint/50 [tbody_&:last-child]:border-b"
           >
             <TableHead scope="row" className="px-3">
               <span className="flex items-center gap-3">
@@ -144,7 +145,7 @@ export function PatientTable({
             <TableCell className="px-3">
               <a
                 href={`tel:+91${patient.phone}`}
-                className="text-body-soft hover:text-accent-foreground"
+                className="relative z-1 text-body-soft hover:text-accent-foreground"
               >
                 {formatPhone(patient.phone)}
               </a>
@@ -171,20 +172,23 @@ export function PatientTable({
                     size="sm"
                     aria-label={`Collect dues from ${patient.name}`}
                     onClick={() => notAvailable("Collecting dues")}
-                    className="font-medium text-brand hover:text-brand"
+                    className="relative z-1 font-medium text-brand hover:text-brand"
                   >
                     Collect
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                {/* Covers the whole row. It can't move when pressed, because then
+                    it would only cover itself */}
+                <Link
+                  href={profileHref(patient)}
                   aria-label={`Open ${patient.name}`}
-                  onClick={openProfile}
-                  className="text-muted-foreground"
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                    "text-muted-foreground after:absolute after:inset-0 active:not-aria-[haspopup]:translate-none"
+                  )}
                 >
                   <ChevronRight />
-                </Button>
+                </Link>
               </div>
             </TableCell>
           </TableRow>
@@ -199,9 +203,8 @@ export function PatientPhoneList({ patients }: { patients: PatientRow[] }) {
     <ul>
       {patients.map((patient) => (
         <li key={patient.id} className="border-b border-row-border">
-          <button
-            type="button"
-            onClick={openProfile}
+          <Link
+            href={profileHref(patient)}
             className="flex h-[69px] w-full items-center gap-3 px-4 text-left focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/45"
           >
             <PatientAvatar
@@ -226,7 +229,7 @@ export function PatientPhoneList({ patients }: { patients: PatientRow[] }) {
                 </span>
               )}
             </span>
-          </button>
+          </Link>
         </li>
       ))}
     </ul>

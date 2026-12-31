@@ -1,16 +1,18 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/utils";
 
-/** Stand-in until the clinic's original logo file is added. */
+/** Decoration next to the clinic's name or the page title, so it isn't read out. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand text-xl font-medium text-brand-foreground md:size-[38px]",
-        className
-      )}
-    >
-      G
-    </span>
+    <Image
+      src="/logo.png"
+      alt=""
+      width={296}
+      height={329}
+      sizes="40px"
+      loading="eager"
+      className={cn("size-10 shrink-0 object-contain", className)}
+    />
   );
 }

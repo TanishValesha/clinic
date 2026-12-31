@@ -80,15 +80,22 @@ Also:
 - Treatments and notes are read-only once a visit is completed, missed or
   cancelled, because the API refuses changes. The rule is `isOpen` in
   `lib/visit-status.ts`.
-- `View profile` needs the patient profile page.
+
+## Patient profile (built)
+
+| Missing in the backend | What the page does for now | To connect it |
+|---|---|---|
+| PCOS and unnamed "other" conditions in the patient form | Shown on the profile and kept when the patient is edited, but they can't be removed there | Agree on the list of conditions, then add them to `conditions` in `patient-form.schema.ts` |
+| Rescheduling an arrived patient | Shows "Open appointment" instead of Reschedule | Allow it in the API and in `canReschedule` |
+
+A booking from an earlier day that was never closed is only in the "All" list. It
+is neither a visit nor the next visit.
 
 ## Not designed or not built
 
 These controls show "isn't available yet": Billing, Dues, Reports, Growth, More,
-Notifications, Settings, Import, Collect and the patient profile. Search the code
-for `notAvailable(`.
-
-The original logo file is still needed. Replace `components/layout/logo.tsx`.
+Notifications, Settings, Import and Collect. Search the code for
+`notAvailable(`.
 
 ## Before real patient data
 

@@ -9,6 +9,7 @@ import {
 } from "@/components/booking/book-appointment-window";
 import { Logo } from "@/components/layout/logo";
 import { PageFrame } from "@/components/layout/page-frame";
+import { PageIcon } from "@/components/layout/page-icon";
 import { AppointmentList } from "@/components/schedule/appointment-list";
 import { DayDial } from "@/components/schedule/day-dial";
 import { useSchedule } from "@/components/schedule/use-schedule";
@@ -132,8 +133,9 @@ export function ScheduleScreen() {
               <div className="flex flex-wrap items-center gap-x-2 md:min-h-[38px] md:gap-x-3.5 md:gap-y-1.5">
                 <h1
                   aria-live="polite"
-                  className="text-[21px] leading-[26px] font-medium whitespace-nowrap md:text-[32px] md:leading-[38px]"
+                  className="md:flex md:items-center md:gap-3 text-[21px] leading-[26px] font-medium whitespace-nowrap md:text-[32px] md:leading-[38px]"
                 >
+                  <PageIcon section="schedule" />
                   {day ? (
                     <>
                       <span className="md:hidden">{shortDay(day)}</span>

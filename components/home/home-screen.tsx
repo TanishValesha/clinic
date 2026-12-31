@@ -14,6 +14,7 @@ import { useHome } from "@/components/home/use-home";
 import { WeekPanel } from "@/components/home/week-panel";
 import { Logo } from "@/components/layout/logo";
 import { PageFrame } from "@/components/layout/page-frame";
+import { PageIcon } from "@/components/layout/page-icon";
 import { AddPatientWindow } from "@/components/patients/add-patient-window";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,7 +88,8 @@ export function HomeScreen() {
             <div className="flex items-center gap-3">
               <Logo className="md:hidden" />
               <div className="min-w-0 flex-1">
-                <h1 className="min-h-[26px] text-[22px] leading-[26px] font-medium md:min-h-[38px] md:text-[32px] md:leading-[38px]">
+                <h1 className="md:flex md:items-center md:gap-3 min-h-[26px] text-[22px] leading-[26px] font-medium md:min-h-[38px] md:text-[32px] md:leading-[38px]">
+                  <PageIcon section="home" />
                   {now && greeting(now)}
                 </h1>
                 <p className="min-h-[18px] text-sm leading-[18px] text-muted-foreground md:mt-1 md:min-h-5 md:text-[15px] md:leading-5">

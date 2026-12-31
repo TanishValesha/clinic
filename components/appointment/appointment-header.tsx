@@ -2,45 +2,35 @@
 
 import { ChevronLeft, Phone } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
 
 import { MoreMenu, type VisitActions } from "@/components/appointment/more-menu";
 import { VisitProgress } from "@/components/appointment/visit-progress";
+import { PhoneActionBar } from "@/components/layout/phone-action-bar";
 import { PatientAvatar } from "@/components/patients/patient-avatar";
 import { StatusBadge } from "@/components/schedule/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AppointmentDetails } from "@/lib/appointments";
+import { type BackLink, toSchedule } from "@/lib/back-links";
 import { longDay } from "@/lib/days";
 import { formatPhone } from "@/lib/patients";
 import { formatTime } from "@/lib/times";
 import { cn } from "@/lib/utils";
 import { nextStep } from "@/lib/visit-status";
 
-/** The page to go back to. */
-export type BackTo = "home" | "schedule";
-
-const backLinks = {
-  home: { href: "/", label: "Back to home" },
-  schedule: { href: "/schedule", label: "Back to schedule" },
-};
-
 interface HeaderProps extends VisitActions {
   appointment: AppointmentDetails;
-  backTo: BackTo;
+  backTo: BackLink;
   /** A new status is being saved. */
   busy: boolean;
 }
-
-/** Height of the bar at the bottom on phones, above the main menu. */
-const ACTION_BAR_HEIGHT = "69px";
 
 const dateAndTime = ({ appointmentDate, appointmentTime }: AppointmentDetails) =>
   `${longDay(appointmentDate)}, ${formatTime(appointmentTime.slice(0, 5))}`;
 
 /** Without `to` it holds the link's place until the page is known. */
-export function DesktopBackLink({ to }: { to?: BackTo }) {
+export function DesktopBackLink({ to }: { to?: BackLink }) {
   if (!to) return <div className="h-10 max-md:hidden" />;
-  const { href, label } = backLinks[to];
+  const { href, label } = to;
 
   return (
     <Link
@@ -57,13 +47,13 @@ export function DesktopBackLink({ to }: { to?: BackTo }) {
 }
 
 export function PhoneTopBar({
-  backTo = "schedule",
+  backTo = toSchedule,
   children,
 }: {
-  backTo?: BackTo;
+  backTo?: BackLink;
   children?: React.ReactNode;
 }) {
-  const { href, label } = backLinks[backTo];
+  const { href, label } = backTo;
 
   return (
     <div className="flex min-h-[65px] items-center gap-1.5 border-b bg-muted py-2.5 pr-4 pl-1.5 md:hidden">
@@ -213,33 +203,10 @@ function PhoneHeader(props: HeaderProps) {
   );
 }
 
-/** The bar above the main menu on phones. */
-export function PhoneActionBarFrame({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="fixed inset-x-0 bottom-[calc(55px+max(14px,env(safe-area-inset-bottom)))] z-20 flex gap-2.5 border-t bg-background px-4 py-3 md:hidden">
-      {children}
-    </div>
-  );
-}
-
 /** Call and the main button, always in reach on phones. */
-function PhoneActionBar(props: HeaderProps) {
-  useEffect(() => {
-    // Messages at the bottom of the screen appear above the bar
-    const { style } = document.documentElement;
-    style.setProperty("--action-bar-height", ACTION_BAR_HEIGHT);
-
-    return () => {
-      style.removeProperty("--action-bar-height");
-    };
-  }, []);
-
+function PhoneActions(props: HeaderProps) {
   return (
-    <PhoneActionBarFrame>
+    <PhoneActionBar>
       <CallLink
         appointment={props.appointment}
         className={cn(
@@ -248,7 +215,7 @@ function PhoneActionBar(props: HeaderProps) {
         )}
       />
       <MainButton {...props} className="flex-1 text-base leading-5" />
-    </PhoneActionBarFrame>
+    </PhoneActionBar>
   );
 }
 
@@ -257,7 +224,7 @@ export function AppointmentHeader(props: HeaderProps) {
     <>
       <DesktopHeader {...props} />
       <PhoneHeader {...props} />
-      <PhoneActionBar {...props} />
+      <PhoneActions {...props} />
     </>
   );
 }

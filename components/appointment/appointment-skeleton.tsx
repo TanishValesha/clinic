@@ -2,9 +2,7 @@
 
 import { AppointmentColumns } from "@/components/appointment/appointment-columns";
 import {
-  type BackTo,
   DesktopBackLink,
-  PhoneActionBarFrame,
   PhoneTopBar,
 } from "@/components/appointment/appointment-header";
 import {
@@ -12,7 +10,9 @@ import {
   PastVisits,
   PatientDetails,
 } from "@/components/appointment/patient-panel";
+import { PhoneActionBar } from "@/components/layout/phone-action-bar";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { BackLink } from "@/lib/back-links";
 
 const loading = { data: null, error: null, retry: () => {} };
 
@@ -38,7 +38,7 @@ export function AppointmentSkeleton({
   backTo,
 }: {
   /** Left out while it isn't known yet. */
-  backTo?: BackTo;
+  backTo?: BackLink;
 }) {
   return (
     <>
@@ -123,10 +123,10 @@ export function AppointmentSkeleton({
         }
       />
 
-      <PhoneActionBarFrame>
+      <PhoneActionBar>
         <Skeleton className="h-11 w-31 rounded-lg" />
         <Skeleton className="h-11 flex-1 rounded-lg" />
-      </PhoneActionBarFrame>
+      </PhoneActionBar>
     </>
   );
 }

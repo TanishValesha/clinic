@@ -100,20 +100,25 @@ export function cleanPhone(text: string) {
   return digits.slice(0, 10);
 }
 
+/** `current` is the patient who is being edited. */
 export function toPatientInput(
-  values: PatientFormValues
+  values: PatientFormValues,
+  current?: PatientRecord
 ): CreatePatientInput {
   const chosen = conditions.filter(({ label }) =>
     values.medicalHistory.includes(label)
   );
-  const medicalHistory = chosen.flatMap(({ stored }) => stored ?? []);
+  const medicalHistory = [
+    ...chosen.flatMap(({ stored }) => stored ?? []),
+    ...(current ? conditionsNotInForm(current) : []),
+  ];
 
   // Conditions the database can't store yet are written into the notes,
   // so that no health information is lost
   const unstored = chosen.filter(({ stored }) => !stored);
   const notes = [values.medicalNotes];
   if (unstored.length > 0) {
-    medicalHistory.push("OTHER");
+    if (!medicalHistory.includes("OTHER")) medicalHistory.push("OTHER");
     notes.push(
       `${OTHER_CONDITIONS}${unstored.map(({ label }) => label).join(", ")}`
     );
@@ -132,6 +137,64 @@ export function toPatientInput(
     currentMeds: values.currentMeds || null,
     medicalNotes: notes.filter(Boolean).join("\n") || null,
     whatsappOptOut: values.whatsappOptOut,
+  };
+}
+
+const isInForm = (name: string) =>
+  conditions.some(({ label }) => label === name);
+
+/** Whether a line in the notes was added by `toPatientInput`. */
+const isConditionLine = (line: string) =>
+  line.startsWith(OTHER_CONDITIONS) &&
+  line.slice(OTHER_CONDITIONS.length).split(", ").every(isInForm);
+
+/**
+ * Recorded conditions that can't be shown in the form, such as PCOS. They are
+ * kept as they are when the patient is edited.
+ */
+function conditionsNotInForm({
+  medicalHistory,
+  medicalNotes,
+}: PatientRecord): StoredCondition[] {
+  const isNamed = (medicalNotes ?? "").split("\n").some(isConditionLine);
+
+  return ((medicalHistory ?? []) as StoredCondition[]).filter((condition) =>
+    condition === "OTHER"
+      ? !isNamed
+      : !conditions.some(({ stored }) => stored === condition)
+  );
+}
+
+/** The values to start with when a patient is edited. */
+export function toFormValues(patient: PatientRecord): PatientFormValues {
+  const lines = (patient.medicalNotes ?? "").split("\n");
+  const named = lines
+    .filter(isConditionLine)
+    .flatMap((line) => line.slice(OTHER_CONDITIONS.length).split(", "));
+
+  return {
+    name: patient.name,
+    phone: patient.phone,
+    gender: patient.gender ?? "",
+    birthdate: patient.birthdate ?? "",
+    bloodGroup: patient.bloodGroup ?? "",
+    email: patient.email ?? "",
+    locality: patient.locality ?? "",
+    medicalHistory: conditions
+      .filter(
+        ({ label, stored }) =>
+          named.includes(label) ||
+          (stored && patient.medicalHistory?.includes(stored))
+      )
+      .map(({ label }) => label),
+    allergies: patient.allergies ?? "",
+    currentMeds: patient.currentMeds ?? "",
+    // Anything else after "Other conditions" was typed, so it stays as it is
+    medicalNotes: lines
+      .filter((line) => !isConditionLine(line))
+      .join("\n")
+      .trim(),
+    whatsappOptOut: patient.whatsappOptOut,
   };
 }
 

@@ -55,6 +55,12 @@ Build the appointment page from section 7 of design/DESIGN.md. Match the 06 imag
 Build the Home page from section 4 of design/DESIGN.md using real data from the earlier screens. Match the 01 images. Then compare screenshots and fix the differences.
 ```
 
+## Prompt 7: Patient profile
+
+```
+Build the patient profile from section 10 of design/DESIGN.md, including the visit path as a reusable component. Match the 07 images on desktop and phone, and handle patients with no visits and one visit. Link it from the Patients list and from View profile on the appointment page. Write tests for the usual gap, the suggested date and the "In 2 days" wording. Then compare screenshots and fix the differences.
+```
+
 ## If something looks wrong
 
 Point at the picture and name the difference, for example:

@@ -33,7 +33,7 @@ input::placeholder,textarea::placeholder{color:#66646f}
 <img src="/_blob/522e15eaf4f05bdeb5c4ee24085a1fa8" alt="" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: none">
 <div style="flex: 1; min-width: 160px; font-size: 18px; font-weight: 500">Glow Skin &amp; Laser Clinic</div>
 <button type="button" class="ghost" aria-label="Notifications, new" style="position: relative; width: 40px; height: 40px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 400; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a2 2 0 0 0 3.400 0"></path></svg><span style="position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #6d55d3; box-shadow: 0 0 0 2px #ffffff"></span></button>
-<a href="#" class="ghost" aria-label="Settings" style="width: 40px; height: 40px; box-sizing: border-box; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 400; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle></svg></a>
+<button type="button" onClick="{{ p.open }}" class="ghost" aria-label="Settings" style="padding: 0; border: 0; background: transparent; cursor: pointer; width: 40px; height: 40px; box-sizing: border-box; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 400; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle></svg></button>
 </div>
 <div class="pad" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 28px; border-bottom: 1px solid #ececf1">
 <nav class="nav" aria-label="Main" style="display: flex; gap: 4px; min-width: 0; overflow-x: auto">
@@ -46,15 +46,15 @@ input::placeholder,textarea::placeholder{color:#66646f}
 <a href="#" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7l-8.500 8.500-5-5L2 17M16 7h6v6"></path></svg><span>Growth</span><span style="padding: 0 7px; border-radius: 6px; background: #e9e5f9; color: #5641ae; font-size: 12px; line-height: 20px">New</span></a>
 <a href="#" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg><span>More</span></a>
 </nav>
-<button type="button" class="pri" ref="{{ addRef }}" onClick="{{ openAdd }}" style="height: 42px; padding: 0 18px 0 14px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font-weight: 400; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg><span>Add patient</span></button>
+<button type="button" class="pri" ref="{{ addRef }}" onClick="{{ mainAct }}" style="height: 42px; padding: 0 18px 0 14px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font-weight: 400; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg><span>{{ mainText }}</span></button>
 </div>
-<div class="pad" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 28px 22px">
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><div class="pad" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 28px 22px">
 <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 500">Patients</h1>
 <button type="button" class="out" style="height: 40px; padding: 0 14px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 400; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg><span>Import</span></button>
-</div>
+</div></sc-if>
 </header>
 
-<div style="flex: 1; display: flex; flex-wrap: wrap; border-top: 1px solid #ececf1">
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><div style="flex: 1; display: flex; flex-wrap: wrap; border-top: 1px solid #ececf1">
 <section class="pad" aria-label="Patient list" style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
 <div role="group" aria-label="Show" style="display: flex; gap: 4px">
@@ -82,7 +82,7 @@ input::placeholder,textarea::placeholder{color:#66646f}
 <tbody>
 <sc-for list="{{ rows }}" as="p" hint-placeholder-count="7">
 <tr>
-<th scope="row" style="height: 59px; padding: 0 12px; text-align: left; font-weight: 500; border-bottom: 1px solid #f0eff4"><a href="#" style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #e9e5f9; color: #494752; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ p.initials }}</span><span>{{ p.name }}</span></a></th>
+<th scope="row" style="height: 59px; padding: 0 12px; text-align: left; font-weight: 500; border-bottom: 1px solid #f0eff4"><button type="button" data-row="{{ p.name }}" onClick="{{ p.open }}" style="width: 100%; height: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 500; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #e9e5f9; color: #494752; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ p.initials }}</span><span>{{ p.name }}</span></button></th>
 <td style="padding: 0 12px; border-bottom: 1px solid #f0eff4"><a href="{{ p.tel }}" style="color: #494752">{{ p.phone }}</a></td>
 <td style="padding: 0 12px; border-bottom: 1px solid #f0eff4; color: #494752">{{ p.visit }}</td>
 <td style="padding: 0 12px; text-align: right; border-bottom: 1px solid #f0eff4"><sc-if value="{{ p.owes }}" hint-placeholder-val="{{ true }}"><span style="font-weight: 500">{{ p.dueText }}</span></sc-if><sc-if value="{{ p.clear }}" hint-placeholder-val="{{ false }}"><span style="color: #66646f">No dues</span></sc-if></td>
@@ -108,7 +108,8 @@ input::placeholder,textarea::placeholder{color:#66646f}
 </div>
 </section>
 
-</div>
+</div></sc-if>
+<sc-if value="{{ detail }}" hint-placeholder-val="{{ false }}"><div style="flex: 1"><dc-import name="Profile" who="{{ openName }}" info="{{ openInfo }}" plans="{{ openPlans }}" focus-first="{{ clicked }}" on-back="{{ closePatient }}" on-book="{{ bookVisit }}" on-move="{{ moveVisit }}" on-say="{{ say }}" hint-size="100%,1117px"></dc-import></div></sc-if>
 
 
 </div>
@@ -120,16 +121,38 @@ input::placeholder,textarea::placeholder{color:#66646f}
 </div>
 </div>
 </sc-if>
-</div>
+<sc-if value="{{ booking }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="modal" style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 24px; display: flex; align-items: center; justify-content: center"><div style="width: 100%; max-width: 920px; border-radius: 18px; box-shadow: 0 24px 64px rgba(30,26,70,.3)"><dc-import name="BookAppointment" max-h="calc(100vh - 48px)" day="{{ bookDay }}" patient="{{ openName }}" phone="{{ openPhone }}" taken="{{ taken }}" on-close="{{ closeBook }}" on-save="{{ saveBook }}" focus-first="{{ clicked }}" hint-size="100%,660px"></dc-import></div></div></div></sc-if><sc-if value="{{ moving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="modal" style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 24px; display: flex; align-items: center; justify-content: center"><div style="width: 100%; max-width: 760px; border-radius: 18px; box-shadow: 0 24px 64px rgba(30,26,70,.3)"><dc-import name="BookAppointment" max-h="calc(100vh - 48px)" mode="move" patient="{{ openName }}" phone="{{ openPhone }}" at="{{ moveAt }}" day="{{ moveOff }}" taken="{{ taken }}" on-close="{{ stopMove }}" on-save="{{ saveMove }}" focus-first="{{ moving }}" hint-size="100%,420px"></dc-import></div></div></div></sc-if></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"startOpen":{"editor":null},"$preview":{"width":1440,"height":870}}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":null},"startOpen":{"editor":null},"$preview":{"width":1440,"height":870}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'all', query: '', sort: 'visit', dir: 1, adding: null, clicked: false, added: [], toast: '' };
+    this.state = { tab: 'all', query: '', sort: 'visit', dir: 1, adding: null, clicked: false, added: [], toast: '', openName: this.props.open || null, booking: false, moving: false, plans: { 'Simran Nair': [{ off: 2, min: 1050, what: 'Dermatology Consultation' }] } };
     this.addRef = (el) => { this.addBtn = el; };
   }
   componentWillUnmount() { clearTimeout(this.timer); }
+  say(toast) {
+    this.setState({ toast });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  leave() {
+    const name = this.state.openName;
+    this.setState({ openName: null, toast: '' }, () => { const row = this.addBtn && this.addBtn.getRootNode().querySelector('[data-row="' + name + '"]'); if (row) row.focus(); });
+  }
+  plan(name, list, note) {
+    this.setState((st) => ({ plans: { ...st.plans, [name]: list(st.plans[name] || []) }, booking: false, moving: false }));
+    this.say(note);
+  }
+  about(name) {
+    const p = this.state.added.find((a) => a.name === name);
+    if (p) {
+      const age = p.dob ? Math.floor((Date.UTC(2026, 11, 29) - Date.parse(p.dob)) / 31557600000) : null;
+      return { phone: p.phone.slice(0, 5) + ' ' + p.phone.slice(5), gender: p.gender, age: age === null ? '' : age + ' years', blood: p.blood, email: p.email, locality: p.locality, history: p.history, allergies: p.allergies, meds: p.meds, notes: p.notes, optOut: p.optOut };
+    }
+    const phone = { 'Ritu Dewangan': '96550 44651', 'Preeti Rao': '92476 32749', 'Abhishek Iyer': '95661 36863', 'Swati Iyer': '92248 16828', 'Megha Shukla': '92196 71710', 'Tanvi Pandey': '91037 56571', 'Pallavi Gupta': '96089 07258', 'Simran Nair': '99386 94754' }[name];
+    return phone ? { phone } : {};
+  }
   closeAdd() {
     this.setState({ adding: false });
     if (this.addBtn) this.addBtn.focus();
@@ -151,7 +174,8 @@ class Component extends DCLogic {
       ['Swati Iyer', '92248 16828', 'Today', 0, 0],
       ['Megha Shukla', '92196 71710', 'Today', 0, 16570],
       ['Tanvi Pandey', '91037 56571', 'Yesterday', 1, 3900],
-      ['Pallavi Gupta', '96089 07258', 'Yesterday', 1, 25180]
+      ['Pallavi Gupta', '96089 07258', 'Yesterday', 1, 25180],
+      ...(s.query.trim() ? [['Simran Nair', '99386 94754', 'Today', 0, 0, false, 'Civil Lines']] : [])
     ].map(([name, phone, visit, ago, due, optOut, locality]) => ({
       name, phone, visit, ago, due, optOut, locality: locality || '',
       initials: name.split(' ').map((w) => w[0]).join(''),
@@ -159,7 +183,8 @@ class Component extends DCLogic {
       owes: due > 0, clear: due === 0,
       dueText: '₹' + due.toLocaleString('en-IN'),
       collectLabel: 'Collect dues from ' + name,
-      openLabel: 'Open ' + name
+      openLabel: 'Open ' + name,
+      open: () => this.setState({ openName: name, clicked: true, toast: '' })
     }));
     const q = s.query.trim().toLowerCase();
     const digits = q.replace(/\s/g, '');
@@ -179,6 +204,14 @@ class Component extends DCLogic {
     const plain = !q && s.tab !== 'out' && rows.length > 0;
     return {
       adding: s.adding ?? !!this.props.startOpen, clicked: s.clicked, toast: s.toast, addRef: this.addRef,
+      listing: !s.openName, detail: !!s.openName, openName: s.openName || '', openPlans: s.plans[s.openName] || [], openInfo: this.about(s.openName), openPhone: this.about(s.openName).phone || '',
+      closePatient: () => this.leave(), say: (t) => this.say(t), mainText: s.openName ? 'Book appointment' : 'Add patient', mainAct: () => (s.openName ? this.setState({ booking: true, clicked: true, toast: '' }) : this.setState({ adding: true, clicked: true, toast: '' })),
+      bookVisit: () => this.setState({ booking: true, clicked: true, toast: '' }), moveVisit: () => this.setState({ moving: true, clicked: true, toast: '' }),
+      booking: s.booking, moving: s.moving, bookDay: 0, moveAt: ((s.plans[s.openName] || [])[0] || {}).min ?? null, moveOff: ((s.plans[s.openName] || [])[0] || {}).off ?? 0,
+      taken: Object.entries(s.plans).flatMap(([name, l]) => l.filter((a, i) => !(s.moving && name === s.openName && i === 0)).map((a) => a.off + '|' + a.min + '|' + name)),
+      closeBook: () => this.setState({ booking: false }), stopMove: () => this.setState({ moving: false }),
+      saveBook: (b) => this.plan(b.name, (l) => [...l, { off: b.off, min: b.min, what: b.treatments.map((t) => t.name).join(', ') }].sort((x, y) => x.off - y.off || x.min - y.min), 'Visit booked at ' + b.clock),
+      saveMove: (b) => this.plan(s.openName, (l) => l.map((a, i) => (i ? a : { ...a, off: b.off, min: b.min })).sort((x, y) => x.off - y.off || x.min - y.min), 'Visit moved to ' + b.clock),
       openAdd: () => this.setState({ adding: true, clicked: true }), closeAdd: () => this.closeAdd(), saveAdd: (p) => this.saveAdd(p),
       tabs, rows, empty: rows.length === 0, query: s.query, 
       onSearch: (e) => this.setState({ query: e.target.value }),

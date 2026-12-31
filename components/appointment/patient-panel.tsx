@@ -1,10 +1,10 @@
 import { TriangleAlert } from "lucide-react";
+import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { LoadProblem } from "@/components/layout/load-problem";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Appointment } from "@/lib/appointments";
 import { fullDate } from "@/lib/days";
-import { notAvailable } from "@/lib/not-available";
 import { formatAge, type PatientRecord } from "@/lib/patients";
 import { cn } from "@/lib/utils";
 import {
@@ -31,17 +31,6 @@ function FactSkeletons({ count }: { count: number }) {
       <Skeleton className="my-0.5 h-4 w-28" />
     </div>
   ));
-}
-
-function LoadProblem({ text, onRetry }: { text: string; onRetry: () => void }) {
-  return (
-    <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <p>{text}</p>
-      <Button variant="outline" className="max-md:h-11" onClick={onRetry}>
-        Try again
-      </Button>
-    </div>
-  );
 }
 
 /**
@@ -140,9 +129,12 @@ const labelOf = (
 
 export function PatientDetails({
   patient: { data: patient, error, retry },
+  profileHref,
   className,
 }: {
   patient: Loaded<PatientRecord>;
+  /** Left out while it isn't known yet. */
+  profileHref?: string;
   className?: string;
 }) {
   const facts = patient && [
@@ -195,13 +187,14 @@ export function PatientDetails({
     >
       <div className="flex min-h-8 items-center justify-between gap-3">
         <h2 className={headingStyle}>Patient details</h2>
-        <button
-          type="button"
-          className="relative rounded-sm text-brand after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring/45"
-          onClick={() => notAvailable("The patient profile")}
-        >
-          View profile
-        </button>
+        {profileHref && (
+          <Link
+            href={profileHref}
+            className="relative rounded-sm text-brand after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring/45"
+          >
+            View profile
+          </Link>
+        )}
       </div>
       {content}
     </section>

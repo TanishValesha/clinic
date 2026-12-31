@@ -25,7 +25,7 @@ export function PageFrame({
           <div className="flex items-center gap-3 border-b px-7 py-3.5">
             <Logo />
             <span className="flex-1 text-lg leading-5 font-medium">
-              Glow Skin &amp; Laser Clinic
+              The Daily Derma
             </span>
             <Button
               variant="outline"

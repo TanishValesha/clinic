@@ -47,14 +47,12 @@ export const isCancelled = (appointment: Appointment) =>
 const PAGE_SIZE = 100;
 
 async function requestPage(
-  startDate: string,
-  endDate: string | null,
+  filters: Record<string, string>,
   page: number,
   signal: AbortSignal
 ): Promise<{ rows: Appointment[]; totalPages: number }> {
   const params = new URLSearchParams({
-    startDate,
-    ...(endDate && { endDate }),
+    ...filters,
     page: String(page),
     limit: String(PAGE_SIZE),
     order: "asc",
@@ -69,25 +67,37 @@ async function requestPage(
   return { rows: body.data, totalPages: body.pagination.totalPages };
 }
 
-/**
- * Every appointment from one day to another, both included, in time order.
- * Without an end it includes everything still to come.
- */
-export async function fetchAppointments(
-  startDate: string,
-  endDate: string | null,
+/** Every appointment that matches, in time order. */
+async function requestAll(
+  filters: Record<string, string>,
   signal: AbortSignal
 ) {
-  const first = await requestPage(startDate, endDate, 1, signal);
+  const first = await requestPage(filters, 1, signal);
 
   const others = await Promise.all(
     Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, index) =>
-      requestPage(startDate, endDate, index + 2, signal)
+      requestPage(filters, index + 2, signal)
     )
   );
 
   return [first, ...others].flatMap((page) => page.rows);
 }
+
+/**
+ * Every appointment from one day to another, both included, in time order.
+ * Without an end it includes everything still to come.
+ */
+export const fetchAppointments = (
+  startDate: string,
+  endDate: string | null,
+  signal: AbortSignal
+) => requestAll({ startDate, ...(endDate && { endDate }) }, signal);
+
+/** Everything a patient ever had booked, in time order. */
+export const fetchPatientAppointments = (
+  patientId: string,
+  signal: AbortSignal
+) => requestAll({ patientId }, signal);
 
 async function send(method: "POST" | "PATCH", path: string, body: object) {
   const response = await fetch(`/api/appointment${path}`, {

@@ -69,13 +69,17 @@ function OptionSelect({
   );
 }
 
-export function AddPatientForm({
+export function PatientForm({
   form,
+  action,
+  busyAction,
   saveError,
   onSubmit,
   onCancel,
 }: {
   form: UseFormReturn<PatientFormValues>;
+  action: string;
+  busyAction: string;
   saveError: string | null;
   onSubmit: (values: PatientFormValues) => Promise<void>;
   onCancel: () => void;
@@ -314,8 +318,8 @@ export function AddPatientForm({
       </div>
 
       <FormFooter
-        action="Add patient"
-        busyAction="Adding…"
+        action={action}
+        busyAction={busyAction}
         busy={isSubmitting}
         error={saveError}
         onCancel={onCancel}

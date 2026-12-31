@@ -1,5 +1,8 @@
 import { todayInIndia } from "@/lib/days";
-import type { CreatePatientInput } from "@/lib/validations/patient.schema";
+import type {
+  CreatePatientInput,
+  UpdatePatientInput,
+} from "@/lib/validations/patient.schema";
 
 export const PATIENTS_PER_PAGE = 10;
 
@@ -138,9 +141,9 @@ export async function fetchPatientsAddedSince(
   }
 }
 
-export async function createPatient(input: CreatePatientInput) {
-  const response = await fetch("/api/patient", {
-    method: "POST",
+async function send(method: "POST" | "PATCH", path: string, input: object) {
+  const response = await fetch(`/api/patient${path}`, {
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
@@ -150,13 +153,25 @@ export async function createPatient(input: CreatePatientInput) {
     throw new ApiError(body?.message ?? "Request failed", response.status);
   }
 
-  return body.data as PatientRow;
+  return body.data;
 }
+
+export const createPatient = (
+  input: CreatePatientInput
+): Promise<PatientRow> => send("POST", "", input);
+
+export const updatePatient = (
+  id: string,
+  input: UpdatePatientInput
+): Promise<PatientRecord> =>
+  send("PATCH", `/${encodeURIComponent(id)}`, input);
 
 export interface PatientRecord {
   id: string;
   name: string;
   phone: string;
+  email: string | null;
+  locality: string | null;
   gender: CreatePatientInput["gender"] | null;
   /** YYYY-MM-DD */
   birthdate: string | null;

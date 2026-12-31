@@ -49,7 +49,10 @@ export function RescheduleWindow({
   onClose,
   onMoved,
 }: {
-  appointment: AppointmentDetails;
+  appointment: Pick<
+    AppointmentDetails,
+    "id" | "patient" | "appointmentDate" | "appointmentTime"
+  >;
   open: boolean;
   onClose: () => void;
   onMoved: (date: string, time: string) => void;

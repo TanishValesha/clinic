@@ -5,8 +5,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Glow Skin & Laser Clinic",
-  description: "Appointments and patients for Glow Skin & Laser Clinic",
+  title: "The Daily Derma",
+  description: "Appointments and patients for The Daily Derma",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

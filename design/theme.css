@@ -1,4 +1,4 @@
-/* Glow Skin & Laser Clinic: shadcn/ui theme for Tailwind CSS v4.
+/* The Daily Derma: shadcn/ui theme for Tailwind CSS v4.
    Merge these values into the app's main CSS file (the one shadcn init created).
    Keep the @import lines that are already there, and replace the matching variables.
 
@@ -63,6 +63,14 @@
   --alert-border: #ecc98a;
   --alert-foreground: #7a4300;
   --wait-late: #a33d0f; /* waiting 30 minutes or more */
+
+  /* patient profile */
+  --visit-missed-border: #c9c7d3;
+  --avatar-strong: #ddd5fa; /* the large initials */
+  --avatar-strong-foreground: #3a2d86;
+  --primary-soft-foreground: #d9d2fa; /* secondary text on navy */
+  --navy-wave-back: #2c2663;
+  --navy-wave-front: #3a3280;
 
   /* charts */
   --chart-1: #1e1a46; /* today */
@@ -130,6 +138,13 @@
   --color-alert-border: var(--alert-border);
   --color-alert-foreground: var(--alert-foreground);
   --color-wait-late: var(--wait-late);
+
+  --color-visit-missed-border: var(--visit-missed-border);
+  --color-avatar-strong: var(--avatar-strong);
+  --color-avatar-strong-foreground: var(--avatar-strong-foreground);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-navy-wave-back: var(--navy-wave-back);
+  --color-navy-wave-front: var(--navy-wave-front);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);

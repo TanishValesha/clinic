@@ -19,8 +19,8 @@ export function PageFrame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-1 flex-col md:bg-app-frame md:p-3">
-      <div className="flex flex-1 flex-col bg-background pb-[calc(55px+max(14px,env(safe-area-inset-bottom)))] md:overflow-hidden md:rounded-[20px] md:pb-0">
+    <div className="flex min-h-(--screen-height) flex-1 flex-col">
+      <div className="flex flex-1 flex-col bg-background pb-[calc(55px+max(14px,env(safe-area-inset-bottom)))] md:pb-0">
         <header className="hidden bg-muted md:block">
           <div className="flex items-center gap-3 border-b px-7 py-3.5">
             <Logo />

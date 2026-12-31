@@ -29,7 +29,6 @@
   --ring: #5641ae;
 
   /* clinic tokens */
-  --app-frame: #ebe6fb; /* lavender around the page on desktop */
   --brand: #5641ae; /* violet: Complete visit, links, switches when on */
   --brand-foreground: #ffffff;
   --primary-hover: #322b6b;
@@ -101,7 +100,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-app-frame: var(--app-frame);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-outline-border: var(--outline-border);

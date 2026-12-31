@@ -1,15 +1,15 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import { AppointmentColumns } from "@/components/appointment/appointment-columns";
 import {
   AppointmentHeader,
   type BackTo,
   DesktopBackLink,
   PhoneTopBar,
 } from "@/components/appointment/appointment-header";
-import { AppointmentSkeleton } from "@/components/appointment/appointment-loading";
+import { AppointmentSkeleton } from "@/components/appointment/appointment-skeleton";
 import {
   HealthAlerts,
   PastVisits,
@@ -18,12 +18,7 @@ import {
 import { RescheduleWindow } from "@/components/appointment/reschedule-window";
 import { VisitNotes } from "@/components/appointment/visit-notes";
 import { VisitTreatments } from "@/components/appointment/visit-treatments";
-import {
-  BookAppointmentWindow,
-  type BookingRequest,
-} from "@/components/booking/book-appointment-window";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
-import { PageFrame } from "@/components/layout/page-frame";
 import { Button } from "@/components/ui/button";
 import { useLoad } from "@/hooks/use-load";
 import { useStatusChange } from "@/hooks/use-status-change";
@@ -109,24 +104,27 @@ function Visit({
         onCancel={() => setCancelling(true)}
       />
 
-      {/* Two columns on wide screens. Otherwise one, with the alerts first */}
-      <div className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-[93px] md:px-7 md:pb-8 lg:flex-row lg:gap-0 lg:p-0">
-        <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-8 lg:border-r lg:px-7 lg:pt-6 lg:pb-8">
-          <VisitTreatments
-            appointment={appointment}
-            onChange={(treatments) => onChange({ treatments })}
-          />
-          <VisitNotes
-            appointment={appointment}
-            onSaved={(additionalNotes) => onChange({ additionalNotes })}
-          />
-        </div>
-        <div className="contents lg:flex lg:w-[380px] lg:shrink-0 lg:flex-col lg:gap-7 lg:px-7 lg:pt-6 lg:pb-8">
-          <HealthAlerts patient={record} className="max-lg:-order-1" />
-          <PatientDetails patient={record} />
-          <PastVisits visits={pastVisits} />
-        </div>
-      </div>
+      <AppointmentColumns
+        main={
+          <>
+            <VisitTreatments
+              appointment={appointment}
+              onChange={(treatments) => onChange({ treatments })}
+            />
+            <VisitNotes
+              appointment={appointment}
+              onSaved={(additionalNotes) => onChange({ additionalNotes })}
+            />
+          </>
+        }
+        aside={
+          <>
+            <HealthAlerts patient={record} className="max-lg:-order-1" />
+            <PatientDetails patient={record} />
+            <PastVisits visits={pastVisits} />
+          </>
+        }
+      />
 
       <RescheduleWindow
         appointment={appointment}
@@ -162,7 +160,6 @@ export function AppointmentScreen({
   /** The page it was opened from. */
   backTo: BackTo;
 }) {
-  const [booking, setBooking] = useState<BookingRequest | null>(null);
   const {
     data: appointment,
     error,
@@ -170,9 +167,8 @@ export function AppointmentScreen({
     update,
   } = useLoad(id, (signal) => fetchAppointment(id, signal));
 
-  let content = <AppointmentSkeleton backTo={backTo} />;
   if (appointment) {
-    content = (
+    return (
       <Visit
         appointment={appointment}
         backTo={backTo}
@@ -181,26 +177,9 @@ export function AppointmentScreen({
         }
       />
     );
-  } else if (error) {
-    content = <LoadError error={error} onRetry={retry} backTo={backTo} />;
   }
-
-  return (
-    <>
-      <PageFrame
-        action={
-          <Button className="h-[42px] pr-[18px]" onClick={() => setBooking({})}>
-            <Plus />
-            Book appointment
-          </Button>
-        }
-      >
-        {content}
-      </PageFrame>
-      <BookAppointmentWindow
-        request={booking}
-        onClose={() => setBooking(null)}
-      />
-    </>
-  );
+  if (error) {
+    return <LoadError error={error} onRetry={retry} backTo={backTo} />;
+  }
+  return <AppointmentSkeleton backTo={backTo} />;
 }

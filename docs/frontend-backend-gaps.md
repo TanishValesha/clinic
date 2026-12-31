@@ -61,16 +61,16 @@ request with the `patient` and `day` filled in.
 
 ## Appointment page (built)
 
-The page offers these, as designed. The API refuses them, and the page shows the
-reason and stays as it was. Status messages are in `explainStatusError` in
-`lib/visit-status.ts`. When the API allows one, it works without a page change.
+The "..." menu shows only what the API allows for the current status. It reads
+the rule in `lib/appointment-status.ts`, so a status change that is added there
+shows by itself. Rescheduling has its own rule, `canReschedule` in
+`lib/visit-status.ts`.
 
-| Design | Backend today |
+| Design | Today |
 |---|---|
-| A status can be moved back | Arrived, completed, missed and cancelled can't go back |
-| Arrived patients can be marked "Did not come" | Blocked |
-| Arrived patients can be rescheduled, and another day sets the status back to Booked | Blocked. When it is allowed, the API has to set the status: the page only shows it |
-| Every treatment can be removed | At least one is required |
+| A status can be moved back | Not allowed, so not shown |
+| Arrived patients can be marked "Did not come" or rescheduled | Not allowed, so not shown |
+| Every treatment can be removed | At least one is required. The page shows the reason |
 
 Also:
 

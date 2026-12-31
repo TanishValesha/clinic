@@ -15,7 +15,10 @@ export const nextStep: Partial<
   ARRIVED: { label: "Complete visit", status: "COMPLETED" },
 };
 
-/** Where "Move back" leads. Missing when there is nothing to go back to. */
+/**
+ * Where "Move back" leads. The menu only offers it once the API allows it, in
+ * `lib/appointment-status.ts`.
+ */
 export const previousStatus: Partial<
   Record<AppointmentStatus, AppointmentStatus>
 > = {
@@ -24,6 +27,10 @@ export const previousStatus: Partial<
   NO_SHOW: "SCHEDULED",
   CANCELLED: "SCHEDULED",
 };
+
+/** Only a booked appointment can be moved, which is also the API's rule. */
+export const canReschedule = (status: AppointmentStatus) =>
+  status === "SCHEDULED";
 
 /** Whether the visit is still ahead or going on, so it can be changed. */
 export const isOpen = (status: AppointmentStatus) =>
@@ -47,11 +54,11 @@ export function explainStatusError(
   error: unknown,
   appointment: Pick<
     Appointment,
-    "status" | "appointmentDate" | "appointmentTime"
+    "appointmentDate" | "appointmentTime"
   >,
   to: AppointmentStatus
 ) {
-  const { status: from, appointmentDate, appointmentTime } = appointment;
+  const { appointmentDate, appointmentTime } = appointment;
 
   if (error instanceof ApiError && error.status === 409) {
     if (error.message.includes("time has not been reached")) {
@@ -61,10 +68,6 @@ export function explainStatusError(
       return to === "COMPLETED"
         ? `This visit can be completed from ${time}, ${day}`
         : `This can be marked from ${time}, ${day}`;
-    }
-    if (previousStatus[from] === to) return "Moving back can’t be saved yet";
-    if (from === "ARRIVED" && to === "NO_SHOW") {
-      return "This can’t be saved yet for a patient who has arrived";
     }
   }
 

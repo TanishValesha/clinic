@@ -19,7 +19,7 @@ All names, phone numbers, health details and statistics in the pictures are samp
 - **Font:** Google Sans, from `@fontsource-variable/google-sans`. Weight 400 for text, 500 for headings, names and numbers. Never use 600 or 700.
 - **Sizes:** page title 32px (22px on phones), section title 17-18px, body 15px (16px inside phone forms), secondary text 14px, smallest text 13px. Phone bottom-menu labels are 12px.
 - **Numbers:** use `tabular-nums` for times, phones, prices and counts.
-- **Radius:** 10px for buttons and inputs, 12px for option cards, 14px for popovers and alert boxes, 18px for windows, 20px for the desktop page, 24px for the top corners of phone sheets.
+- **Radius:** 10px for buttons and inputs, 12px for option cards, 14px for popovers and alert boxes, 18px for windows, 24px for the top corners of phone sheets.
 - **Heights:** controls are 44px in forms and on phones, 40-42px in desktop toolbars. Never below 44px on a phone.
 - **Lines, not boxes:** divide sections with 1px lines. Do not wrap every section in a Card, and do not add shadows except on popovers, windows and floating buttons.
 - **Navy (`primary`)** is for the main create or save action. **Violet (`brand`)** is for moving a visit forward, links and switches.
@@ -28,7 +28,7 @@ All names, phone numbers, health details and statistics in the pictures are samp
 
 ## 2. Page frame
 
-**Desktop:** lavender page background with 12px padding around one white rounded page.
+**Desktop:** one white page that fills the window, without a coloured border around it. The pictures still show the old lavender border.
 1. Top bar: logo, clinic name, notifications, settings.
 2. Menu row: Home, Schedule, Patients, Billing, Dues, Reports, Growth, More. The current page is a lavender pill. The main action button is on the right.
 3. Page title area on `muted`, then the white content.
@@ -100,7 +100,7 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 
 - Back link, name, status, Walk-in and Online tags, date, time, phone, **Call**, "..." menu and the main button.
 - **Progress:** Booked > Arrived > Completed. Main button: Booked shows **Mark as arrived**, Arrived shows **Complete visit**, Completed shows none.
-- **"..." menu:** Reschedule, Did not come, Cancel appointment (asks first), and Move back to the previous status. Completed, cancelled and missed visits only offer Move back.
+- **"..." menu:** shows only what the current status allows. Booked: Reschedule, Did not come, Cancel appointment (asks first). Arrived: Cancel appointment. Completed, cancelled and missed visits have no menu. Picture 06b shows more than this.
 - Rescheduling to another day sets the status back to Booked.
 - **Health alerts:** allergies, conditions and current medicines. With nothing recorded, show "Nothing recorded yet. Check with the patient before treatment." Never write "None", because nothing recorded does not mean there are no allergies. On phones this comes before treatments.
 - Treatments (add, remove, total), editable notes, patient details and past visits.

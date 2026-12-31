@@ -98,8 +98,8 @@ export function FormWindow({
             style={
               {
                 "--drawer-content-height":
-                  size === "small" ? "auto" : "calc(100dvh - 72px)",
-                "--drawer-content-max-height": "calc(100dvh - 72px)",
+                  size === "small" ? "auto" : "calc(var(--screen-height) - 72px)",
+                "--drawer-content-max-height": "calc(var(--screen-height) - 72px)",
               } as React.CSSProperties
             }
           >
@@ -112,7 +112,7 @@ export function FormWindow({
             showCloseButton={false}
             initialFocus={() => document.getElementById(firstFieldId)}
             className={cn(
-              "flex max-h-[calc(100dvh-48px)] w-[calc(100%-48px)] flex-col gap-0 overflow-hidden rounded-[18px] p-0 text-[15px] leading-5 shadow-2xl shadow-primary/30 ring-0",
+              "flex max-h-[calc(var(--screen-height)-48px)] w-[calc(100%-48px)] flex-col gap-0 overflow-hidden rounded-[18px] p-0 text-[15px] leading-5 shadow-2xl shadow-primary/30 ring-0",
               size === "small" ? "sm:max-w-[760px]" : "sm:max-w-[920px]"
             )}
           >

@@ -39,7 +39,7 @@ const cells = [
     number: "text-[21px] md:text-[28px]",
   },
   {
-    box: "hidden h-[60px] w-[44px] max-md:@min-[340px]:flex md:h-[84px] md:w-[84px] md:@min-[750px]:flex",
+    box: "hidden h-[60px] w-[44px] max-md:@min-[350px]:flex md:h-[84px] md:w-[84px] md:@min-[750px]:flex",
     tint: "bg-chart-3/26 md:bg-chart-3/55",
     number: "text-lg md:text-[25px]",
   },

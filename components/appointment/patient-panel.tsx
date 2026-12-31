@@ -24,6 +24,15 @@ interface Loaded<Data> {
 const headingStyle = "text-[17px] leading-6 font-medium";
 const factsStyle = "grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-[9px]";
 
+function FactSkeletons({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, row) => (
+    <div key={row} className="contents">
+      <Skeleton className="my-[3px] h-3.5 w-[72px]" />
+      <Skeleton className="my-0.5 h-4 w-28" />
+    </div>
+  ));
+}
+
 function LoadProblem({ text, onRetry }: { text: string; onRetry: () => void }) {
   return (
     <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -52,15 +61,19 @@ export function HealthAlerts({
         aria-label="Health alerts"
         className={cn("rounded-[14px] border bg-muted px-[18px] py-4", className)}
       >
-        <h2 className={cn(headingStyle, "mb-2")}>Health alerts</h2>
+        <h2 className={cn(headingStyle, "mb-3")}>Health alerts</h2>
         {error ? (
           <LoadProblem
             text="Health alerts couldn’t be loaded. Check with the patient before treatment."
             onRetry={retry}
           />
         ) : (
-          <div role="status" aria-label="Loading health alerts">
-            <Skeleton className="h-5 w-48 max-w-full" />
+          <div
+            role="status"
+            aria-label="Loading health alerts"
+            className={factsStyle}
+          >
+            <FactSkeletons count={3} />
           </div>
         )}
       </section>
@@ -168,11 +181,9 @@ export function PatientDetails({
       <div
         role="status"
         aria-label="Loading patient details"
-        className="flex flex-col gap-[9px]"
+        className={factsStyle}
       >
-        {Array.from({ length: 4 }, (_, row) => (
-          <Skeleton key={row} className="h-5 w-48 max-w-full" />
-        ))}
+        <FactSkeletons count={4} />
       </div>
     );
   }
@@ -211,8 +222,16 @@ export function PastVisits({
     );
   } else if (!visits) {
     content = (
-      <div role="status" aria-label="Loading past visits" className="py-2.5">
-        <Skeleton className="h-5 w-48 max-w-full" />
+      <div role="status" aria-label="Loading past visits">
+        {[1, 2].map((row) => (
+          <div
+            key={row}
+            className="flex h-[61px] flex-col justify-center gap-2 border-b"
+          >
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3.5 w-28" />
+          </div>
+        ))}
       </div>
     );
   } else if (visits.length === 0) {

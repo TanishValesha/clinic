@@ -37,7 +37,9 @@ const ACTION_BAR_HEIGHT = "69px";
 const dateAndTime = ({ appointmentDate, appointmentTime }: AppointmentDetails) =>
   `${longDay(appointmentDate)}, ${formatTime(appointmentTime.slice(0, 5))}`;
 
-export function DesktopBackLink({ to }: { to: BackTo }) {
+/** Without `to` it holds the link's place until the page is known. */
+export function DesktopBackLink({ to }: { to?: BackTo }) {
+  if (!to) return <div className="h-10 max-md:hidden" />;
   const { href, label } = backLinks[to];
 
   return (
@@ -55,10 +57,10 @@ export function DesktopBackLink({ to }: { to: BackTo }) {
 }
 
 export function PhoneTopBar({
-  backTo,
+  backTo = "schedule",
   children,
 }: {
-  backTo: BackTo;
+  backTo?: BackTo;
   children?: React.ReactNode;
 }) {
   const { href, label } = backLinks[backTo];
@@ -211,6 +213,19 @@ function PhoneHeader(props: HeaderProps) {
   );
 }
 
+/** The bar above the main menu on phones. */
+export function PhoneActionBarFrame({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="fixed inset-x-0 bottom-[calc(55px+max(14px,env(safe-area-inset-bottom)))] z-20 flex gap-2.5 border-t bg-background px-4 py-3 md:hidden">
+      {children}
+    </div>
+  );
+}
+
 /** Call and the main button, always in reach on phones. */
 function PhoneActionBar(props: HeaderProps) {
   useEffect(() => {
@@ -224,7 +239,7 @@ function PhoneActionBar(props: HeaderProps) {
   }, []);
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(55px+max(14px,env(safe-area-inset-bottom)))] z-20 flex gap-2.5 border-t bg-background px-4 py-3 md:hidden">
+    <PhoneActionBarFrame>
       <CallLink
         appointment={props.appointment}
         className={cn(
@@ -233,7 +248,7 @@ function PhoneActionBar(props: HeaderProps) {
         )}
       />
       <MainButton {...props} className="flex-1 text-base leading-5" />
-    </div>
+    </PhoneActionBarFrame>
   );
 }
 

@@ -6,6 +6,11 @@
 
 /* Design tokens. Source: design/theme.css */
 :root {
+  /* Size of the whole app: text, boxes and spacing. 1 = the sizes in design/DESIGN.md */
+  --app-scale: 0.9333;
+  /* Screen height in scaled units. Use this instead of 100dvh */
+  --screen-height: calc(100dvh / var(--app-scale));
+
   --radius: 0.625rem; /* 10px: buttons, inputs, nav pills */
 
   /* shadcn tokens */
@@ -29,7 +34,6 @@
   --ring: #5641ae;
 
   /* clinic tokens */
-  --app-frame: #ebe6fb; /* lavender around the page on desktop */
   --brand: #5641ae; /* violet: Complete visit, links, switches when on */
   --brand-foreground: #ffffff;
   --primary-hover: #322b6b;
@@ -102,7 +106,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-app-frame: var(--app-frame);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-outline-border: var(--outline-border);
@@ -159,11 +162,20 @@
   }
   html {
     @apply font-sans;
+    zoom: var(--app-scale);
   }
   body {
     @apply bg-background text-foreground;
     font-size: 15px;
     line-height: 20px;
+  }
+}
+
+/* iPhones zoom the page when a focused field has text under 16px, so fields stay at 16px */
+@media (width < 48rem) {
+  input,
+  textarea {
+    font-size: calc(16px / var(--app-scale)) !important;
   }
 }
 

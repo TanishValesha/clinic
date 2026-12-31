@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { todayInIndia } from "@/lib/days";
+import type { PatientRecord } from "@/lib/patients";
 import type { CreatePatientInput } from "@/lib/validations/patient.schema";
 
 type StoredCondition = NonNullable<
@@ -38,6 +39,9 @@ export const bloodGroups: { value: StoredBloodGroup; label: string }[] = [
   { value: "O_POS", label: "O+" },
   { value: "O_NEG", label: "O−" },
 ];
+
+/** Starts the line in the notes with conditions the database can't store. */
+const OTHER_CONDITIONS = "Other conditions: ";
 
 const emailError = "Enter an email like name@example.com";
 
@@ -111,7 +115,7 @@ export function toPatientInput(
   if (unstored.length > 0) {
     medicalHistory.push("OTHER");
     notes.push(
-      `Other conditions: ${unstored.map(({ label }) => label).join(", ")}`
+      `${OTHER_CONDITIONS}${unstored.map(({ label }) => label).join(", ")}`
     );
   }
 
@@ -128,5 +132,37 @@ export function toPatientInput(
     currentMeds: values.currentMeds || null,
     medicalNotes: notes.filter(Boolean).join("\n") || null,
     whatsappOptOut: values.whatsappOptOut,
+  };
+}
+
+/**
+ * The reverse of `toPatientInput` for the medical history: the names of the
+ * conditions, and the notes without the line that `toPatientInput` added.
+ */
+export function readMedicalHistory({
+  medicalHistory,
+  medicalNotes,
+}: Pick<PatientRecord, "medicalHistory" | "medicalNotes">) {
+  const lines = (medicalNotes ?? "").split("\n");
+  const unstored = lines
+    .filter((line) => line.startsWith(OTHER_CONDITIONS))
+    .map((line) => line.slice(OTHER_CONDITIONS.length));
+
+  const names = (medicalHistory ?? []).flatMap((condition) => {
+    if (condition === "OTHER") {
+      return unstored.length > 0 ? unstored : "Other condition";
+    }
+    // PCOS is in the database, but not in the form
+    return (
+      conditions.find(({ stored }) => stored === condition)?.label ?? condition
+    );
+  });
+
+  return {
+    conditions: names,
+    notes: lines
+      .filter((line) => !line.startsWith(OTHER_CONDITIONS))
+      .join("\n")
+      .trim(),
   };
 }

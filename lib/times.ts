@@ -51,11 +51,11 @@ export function parseTime(text: string) {
 }
 
 /** The time in India now, as HH:mm. */
-export function timeInIndia() {
+export function timeInIndia(moment = new Date()) {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).format(new Date());
+  }).format(moment);
 }

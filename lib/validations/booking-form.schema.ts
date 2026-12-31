@@ -15,11 +15,37 @@ const bookingTreatmentSchema = z.object({
   id: z.string(),
   name: z.string(),
   /** Rupees, as the API sends them: "2500.00" */
-  price: z.string(),
+  price: z.string().nullable(),
 });
 
 export type BookingPatient = z.infer<typeof bookingPatientSchema>;
 export type BookingTreatment = z.infer<typeof bookingTreatmentSchema>;
+
+/** What is wrong with a date and time that were chosen for an appointment. */
+export function dateTimeProblems(chosen: {
+  date: string;
+  /** HH:mm, or what was typed if it can't be read as a time. */
+  time: string;
+  isWalkIn: boolean;
+}) {
+  const { date, time } = chosen;
+  const now = { day: todayInIndia(), time: timeInIndia() };
+  const problems: { path: "date" | "time"; message: string }[] = [];
+
+  if (!date) problems.push({ path: "date", message: "Choose a date" });
+  else if (date < now.day) {
+    problems.push({ path: "date", message: "Choose today or a later date" });
+  }
+
+  if (!time) problems.push({ path: "time", message: "Choose a time" });
+  else if (!isTime(time)) {
+    problems.push({ path: "time", message: "Enter a time like 5:30 PM" });
+  } else if (isPastTime(chosen, now)) {
+    problems.push({ path: "time", message: "This time has already passed" });
+  }
+
+  return problems;
+}
 
 export const bookingFormSchema = z
   .object({
@@ -36,24 +62,13 @@ export const bookingFormSchema = z
   })
   // Checked here so that every problem shows at once, even without a patient
   .check((context) => {
-    const { date, time, isWalkIn } = context.value;
-    const now = { day: todayInIndia(), time: timeInIndia() };
-
-    const problem = (path: "date" | "time", message: string) =>
+    for (const { path, message } of dateTimeProblems(context.value)) {
       context.issues.push({
         code: "custom",
         input: context.value[path],
         path: [path],
         message,
       });
-
-    if (!date) problem("date", "Choose a date");
-    else if (date < now.day) problem("date", "Choose today or a later date");
-
-    if (!time) problem("time", "Choose a time");
-    else if (!isTime(time)) problem("time", "Enter a time like 5:30 PM");
-    else if (isPastTime({ date, time, isWalkIn }, now)) {
-      problem("time", "This time has already passed");
     }
   });
 

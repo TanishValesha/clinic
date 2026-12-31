@@ -19,14 +19,22 @@ export const shortWeekday = formatter({ weekday: "short" });
 export const dayOfMonth = formatter({ day: "numeric" });
 export const monthAndYear = formatter({ month: "long", year: "numeric" });
 
-const monthName = formatter({ month: "long" });
+export const longMonth = formatter({ month: "long" });
 
 /** The first three letters, because en-GB shortens September to "Sept". */
-export const shortMonth = (day: string) => monthName(day).slice(0, 3);
+export const shortMonth = (day: string) => longMonth(day).slice(0, 3);
 
 /** "Tuesday, 29 December" */
 export const longDay = (day: string) =>
-  `${weekday(day)}, ${dayOfMonth(day)} ${monthName(day)}`;
+  `${weekday(day)}, ${dayOfMonth(day)} ${longMonth(day)}`;
+
+/** "Tue, 29 December" */
+export const mediumDay = (day: string) =>
+  `${shortWeekday(day)}, ${dayOfMonth(day)} ${longMonth(day)}`;
+
+/** "29 December 2026" */
+export const fullDate = (day: string) =>
+  `${dayOfMonth(day)} ${monthAndYear(day)}`;
 
 /** "29 Dec 2026" */
 export const shortDate = (day: string) =>
@@ -42,6 +50,10 @@ export function addDays(day: string, count: number) {
 
   return date.toISOString().slice(0, 10);
 }
+
+/** The Monday of the week a day is in. */
+export const startOfWeek = (day: string) =>
+  addDays(day, -((toDate(day).getUTCDay() + 6) % 7));
 
 /** Today in India as YYYY-MM-DD. */
 export function todayInIndia() {

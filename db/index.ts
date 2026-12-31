@@ -10,6 +10,9 @@ if (!connectionString) {
 const client = postgres(connectionString, {
   prepare: false,
   max: 5,
+  // One query at a time per connection. Supabase's transaction pooler (port
+  // 6543) can hang when several are sent without waiting for the answers
+  max_pipeline: 1,
 });
 
 export const db = drizzle(client);

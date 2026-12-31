@@ -7,9 +7,19 @@ import { SearchPicker } from "@/components/booking/search-picker";
 import { Button } from "@/components/ui/button";
 import { formatRupees } from "@/lib/patients";
 import { fetchTreatments, type Treatment } from "@/lib/treatments";
+import { cn } from "@/lib/utils";
 import type { BookingTreatment } from "@/lib/validations/booking-form.schema";
 
-const formatPrice = (price: string) => formatRupees(Number(price));
+const formatPrice = (price: string | null) =>
+  price === null ? "No price" : formatRupees(Number(price));
+
+/** Never a sum that leaves out a treatment without a price. */
+const formatTotal = (treatments: BookingTreatment[]) =>
+  treatments.some(({ price }) => price === null)
+    ? "Price missing"
+    : formatRupees(
+        treatments.reduce((sum, { price }) => sum + Number(price), 0)
+      );
 
 function useTreatments() {
   const [treatments, setTreatments] = useState<Treatment[] | null>(null);
@@ -33,15 +43,71 @@ function useTreatments() {
   return { treatments, failed };
 }
 
+/** Treatments with their prices and total. Without `onRemove` it is read-only. */
+export function TreatmentList({
+  treatments,
+  onRemove,
+}: {
+  treatments: BookingTreatment[];
+  onRemove?: (id: string) => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-[12px] border">
+      <ul aria-label="Selected treatments">
+        {treatments.map(({ id, name, price }) => (
+          <li
+            key={id}
+            className={cn(
+              "flex min-h-[53px] items-center gap-2 border-b py-0.5 pr-1 pl-3.5",
+              !onRemove && "pr-3.5"
+            )}
+          >
+            <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>
+            <span className="tabular-nums">{formatPrice(price)}</span>
+            {onRemove && (
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                aria-label={`Remove ${name}`}
+                className="text-muted-foreground"
+                onClick={() => onRemove(id)}
+              >
+                <X />
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p
+        aria-live="polite"
+        className={cn(
+          "flex min-h-12 items-center justify-between bg-surface-tint/80 pr-14 pl-3.5 font-medium",
+          !onRemove && "pr-3.5"
+        )}
+      >
+        Total
+        <span className="text-lg leading-6 tabular-nums">
+          {formatTotal(treatments)}
+        </span>
+      </p>
+    </div>
+  );
+}
+
 /** Adds treatments from a search box, and lists them with their total. */
 export function TreatmentPicker({
   id,
   value,
   onChange,
+  side = "top",
+  className,
 }: {
   id: string;
   value: BookingTreatment[];
   onChange: (treatments: BookingTreatment[]) => void;
+  /** Where the list of matches opens. */
+  side?: "top" | "bottom";
+  className?: string;
 }) {
   const [query, setQuery] = useState("");
   const { treatments, failed } = useTreatments();
@@ -65,7 +131,7 @@ export function TreatmentPicker({
     setQuery("");
     // The list grows below the search box, out of sight on small screens
     requestAnimationFrame(() =>
-      picker.current?.scrollIntoView({ block: "end" })
+      picker.current?.scrollIntoView({ block: "nearest" })
     );
   }
 
@@ -75,7 +141,7 @@ export function TreatmentPicker({
   }
 
   return (
-    <div ref={picker} className="flex scroll-mb-[18px] flex-col gap-4">
+    <div ref={picker} className={cn("flex scroll-mb-[18px] flex-col gap-4", className)}>
       <SearchPicker
         id={id}
         items={found}
@@ -86,7 +152,7 @@ export function TreatmentPicker({
         message={message}
         listLabel="Treatments"
         placeholder="Search treatments"
-        side="top"
+        side={side}
         itemClassName="min-h-[46px] justify-between gap-4 px-3 py-1.5"
         renderItem={(treatment) => (
           <>
@@ -99,43 +165,7 @@ export function TreatmentPicker({
       />
 
       {value.length > 0 && (
-        <div className="overflow-hidden rounded-[12px] border">
-          <ul aria-label="Selected treatments">
-            {value.map((treatment) => (
-              <li
-                key={treatment.id}
-                className="flex min-h-[53px] items-center gap-2 border-b py-0.5 pr-1 pl-3.5"
-              >
-                <span className="min-w-0 flex-1 wrap-anywhere">
-                  {treatment.name}
-                </span>
-                <span className="tabular-nums">
-                  {formatPrice(treatment.price)}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon-lg"
-                  aria-label={`Remove ${treatment.name}`}
-                  className="text-muted-foreground"
-                  onClick={() => remove(treatment.id)}
-                >
-                  <X />
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <p
-            aria-live="polite"
-            className="flex min-h-12 items-center justify-between bg-surface-tint/80 pr-14 pl-3.5 font-medium"
-          >
-            Total
-            <span className="text-lg leading-6 tabular-nums">
-              {formatRupees(
-                value.reduce((sum, { price }) => sum + Number(price), 0)
-              )}
-            </span>
-          </p>
-        </div>
+        <TreatmentList treatments={value} onRemove={remove} />
       )}
     </div>
   );

@@ -1,5 +1,8 @@
 import { ApiError } from "@/lib/patients";
-import type { CreateAppointmentInput } from "@/lib/validations/appointment.schema";
+import type {
+  CreateAppointmentInput,
+  UpdateAppointmentDetailsInput,
+} from "@/lib/validations/appointment.schema";
 
 export type AppointmentStatus =
   | "SCHEDULED"
@@ -23,6 +26,20 @@ export interface Appointment {
   treatments: { id: string; name: string; price: string | null }[];
 }
 
+/** One appointment on its own, which the API sends without `patientId`. */
+export type AppointmentDetails = Omit<Appointment, "patientId"> & {
+  /** When it was last changed. */
+  updatedAt: string;
+};
+
+export const statusLabels: Record<AppointmentStatus, string> = {
+  SCHEDULED: "Booked",
+  ARRIVED: "Arrived",
+  COMPLETED: "Completed",
+  NO_SHOW: "Did not come",
+  CANCELLED: "Cancelled",
+};
+
 export const isCancelled = (appointment: Appointment) =>
   appointment.status === "CANCELLED";
 
@@ -31,13 +48,13 @@ const PAGE_SIZE = 100;
 
 async function requestPage(
   startDate: string,
-  endDate: string,
+  endDate: string | null,
   page: number,
   signal: AbortSignal
 ): Promise<{ rows: Appointment[]; totalPages: number }> {
   const params = new URLSearchParams({
     startDate,
-    endDate,
+    ...(endDate && { endDate }),
     page: String(page),
     limit: String(PAGE_SIZE),
     order: "asc",
@@ -52,10 +69,13 @@ async function requestPage(
   return { rows: body.data, totalPages: body.pagination.totalPages };
 }
 
-/** Every appointment from one day to another, both included, in time order. */
+/**
+ * Every appointment from one day to another, both included, in time order.
+ * Without an end it includes everything still to come.
+ */
 export async function fetchAppointments(
   startDate: string,
-  endDate: string,
+  endDate: string | null,
   signal: AbortSignal
 ) {
   const first = await requestPage(startDate, endDate, 1, signal);
@@ -69,15 +89,88 @@ export async function fetchAppointments(
   return [first, ...others].flatMap((page) => page.rows);
 }
 
-export async function createAppointment(input: CreateAppointmentInput) {
-  const response = await fetch("/api/appointment", {
-    method: "POST",
+async function send(method: "POST" | "PATCH", path: string, body: object) {
+  const response = await fetch(`/api/appointment${path}`, {
+    method,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify(body),
+    // Lets a change finish saving while the page is being closed
+    keepalive: true,
   });
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw new ApiError(body?.message ?? "Request failed", response.status);
+    const problem = await response.json().catch(() => null);
+    throw new ApiError(problem?.message ?? "Request failed", response.status);
   }
 }
+
+let lastChange: Promise<unknown> = Promise.resolve();
+
+/**
+ * Changes are sent one after another. Notes typed just before completing a
+ * visit are saved first, because the API refuses them afterwards.
+ */
+function change(path: string, body: object) {
+  const next = lastChange.then(() => send("PATCH", path, body));
+  lastChange = next.catch(() => {});
+
+  return next;
+}
+
+export const createAppointment = (input: CreateAppointmentInput) =>
+  send("POST", "", input);
+
+export async function fetchAppointment(
+  id: string,
+  signal?: AbortSignal
+): Promise<AppointmentDetails> {
+  const response = await fetch(`/api/appointment/${encodeURIComponent(id)}`, {
+    signal,
+  });
+  if (!response.ok) {
+    throw new ApiError("Failed to load the appointment", response.status);
+  }
+
+  return (await response.json()).data;
+}
+
+/** A patient's completed visits before an appointment, newest first. */
+export async function fetchPastVisits(
+  { patient, appointmentDate, appointmentTime }: AppointmentDetails,
+  signal: AbortSignal
+): Promise<Appointment[]> {
+  const params = new URLSearchParams({
+    patientId: patient.id,
+    status: "COMPLETED",
+    endDate: appointmentDate,
+    order: "desc",
+    limit: String(PAGE_SIZE),
+  });
+
+  const response = await fetch(`/api/appointment?${params}`, { signal });
+  if (!response.ok) {
+    throw new ApiError("Failed to load past visits", response.status);
+  }
+
+  const visits: Appointment[] = (await response.json()).data;
+  return visits.filter(
+    (visit) =>
+      visit.appointmentDate < appointmentDate ||
+      visit.appointmentTime < appointmentTime
+  );
+}
+
+export const changeStatus = (id: string, status: AppointmentStatus) =>
+  change(`/${id}/status`, {
+    status,
+    // The API needs a reason, but the design doesn't ask for one
+    ...(status === "CANCELLED" && {
+      cancellationReason: "Cancelled by the clinic",
+    }),
+  });
+
+export const reschedule = (id: string, date: string, time: string) =>
+  change(`/${id}`, { appointmentDate: date, appointmentTime: time });
+
+export const saveDetails = (id: string, details: UpdateAppointmentDetailsInput) =>
+  change(`/${id}/details`, details);

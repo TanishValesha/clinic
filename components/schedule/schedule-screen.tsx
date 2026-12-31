@@ -2,11 +2,9 @@
 
 import { Plus, Undo2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import {
   BookAppointmentWindow,
-  type Booked,
   type BookingRequest,
 } from "@/components/booking/book-appointment-window";
 import { Logo } from "@/components/layout/logo";
@@ -18,8 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToday } from "@/hooks/use-today";
 import { type Appointment, isCancelled } from "@/lib/appointments";
-import { dayOfMonth, longDay, shortDay, shortMonth } from "@/lib/days";
-import { formatTime } from "@/lib/times";
+import { longDay, shortDay } from "@/lib/days";
 
 function summarise(appointments: Appointment[]) {
   const cancelled = appointments.filter(isCancelled).length;
@@ -82,12 +79,9 @@ export function ScheduleScreen() {
 
   const book = () => setBooking({ day });
 
-  function handleBooked({ patientName, date, time }: Booked) {
+  function handleBooked(date: string) {
     selectDay(date);
     reload();
-    toast(
-      `${patientName} booked, ${dayOfMonth(date)} ${shortMonth(date)} at ${formatTime(time)}`
-    );
   }
 
   let list: React.ReactNode;

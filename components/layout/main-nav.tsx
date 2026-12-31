@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { type ComponentType, Suspense } from "react";
 
 import { notAvailable } from "@/lib/not-available";
 import { cn } from "@/lib/utils";
@@ -107,9 +108,11 @@ function NavEntry({
 const focusRing =
   "focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/45";
 
-export function DesktopNav() {
-  const pathname = usePathname();
+interface ItemsProps {
+  pathname: string;
+}
 
+function DesktopItems({ pathname }: ItemsProps) {
   return (
     <nav aria-label="Main" className="flex min-w-0 gap-1 overflow-x-auto">
       {desktopItems.map((item) => {
@@ -137,9 +140,7 @@ export function DesktopNav() {
   );
 }
 
-export function PhoneNav() {
-  const pathname = usePathname();
-
+function PhoneItems({ pathname }: ItemsProps) {
   return (
     <nav
       aria-label="Main"
@@ -171,3 +172,21 @@ export function PhoneNav() {
     </nav>
   );
 }
+
+function WithPathname({ items: Items }: { items: ComponentType<ItemsProps> }) {
+  return <Items pathname={usePathname()} />;
+}
+
+// The path of a page like /appointments/[id] isn't known when it is built, so
+// its first HTML has the menu without the current section marked
+export const DesktopNav = () => (
+  <Suspense fallback={<DesktopItems pathname="" />}>
+    <WithPathname items={DesktopItems} />
+  </Suspense>
+);
+
+export const PhoneNav = () => (
+  <Suspense fallback={<PhoneItems pathname="" />}>
+    <WithPathname items={PhoneItems} />
+  </Suspense>
+);

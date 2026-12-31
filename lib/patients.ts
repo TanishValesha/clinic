@@ -109,6 +109,35 @@ export async function fetchPatients(
   };
 }
 
+/** The patients who were added since a day, YYYY-MM-DD in India. */
+export async function fetchPatientsAddedSince(
+  day: string,
+  signal: AbortSignal
+): Promise<string[]> {
+  const start = Date.parse(`${day}T00:00:00+05:30`);
+  const added: string[] = [];
+
+  for (let page = 1; ; page++) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "100",
+      sortBy: "createdAt",
+      order: "desc",
+    });
+    const response = await fetch(`/api/patient?${params}`, { signal });
+    if (!response.ok) {
+      throw new ApiError("Failed to load new patients", response.status);
+    }
+
+    const { data, pagination } = await response.json();
+    for (const { id, createdAt } of data) {
+      if (Date.parse(createdAt) < start) return added;
+      added.push(id);
+    }
+    if (page >= pagination.totalPages) return added;
+  }
+}
+
 export async function createPatient(input: CreatePatientInput) {
   const response = await fetch("/api/patient", {
     method: "POST",
@@ -122,6 +151,48 @@ export async function createPatient(input: CreatePatientInput) {
   }
 
   return body.data as PatientRow;
+}
+
+export interface PatientRecord {
+  id: string;
+  name: string;
+  phone: string;
+  gender: CreatePatientInput["gender"] | null;
+  /** YYYY-MM-DD */
+  birthdate: string | null;
+  bloodGroup: string | null;
+  allergies: string | null;
+  medicalHistory: string[] | null;
+  currentMeds: string | null;
+  medicalNotes: string | null;
+  whatsappOptOut: boolean;
+}
+
+export async function fetchPatient(
+  id: string,
+  signal: AbortSignal
+): Promise<PatientRecord> {
+  const response = await fetch(`/api/patient/${encodeURIComponent(id)}`, {
+    signal,
+  });
+  if (!response.ok) {
+    throw new ApiError("Failed to load the patient", response.status);
+  }
+
+  return (await response.json()).data;
+}
+
+/** "34 years", from a YYYY-MM-DD date of birth. */
+export function formatAge(birthdate: string) {
+  const today = todayInIndia();
+  const hadBirthday = today.slice(5) >= birthdate.slice(5);
+  const years =
+    Number(today.slice(0, 4)) -
+    Number(birthdate.slice(0, 4)) -
+    (hadBirthday ? 0 : 1);
+
+  if (years < 1) return "Under 1 year";
+  return years === 1 ? "1 year" : `${years} years`;
 }
 
 export function initials(name: string) {

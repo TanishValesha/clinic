@@ -9,7 +9,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme="light"
       position="bottom-center"
       offset={28}
-      mobileOffset={{ bottom: 88 }}
+      mobileOffset={{ bottom: "calc(88px + var(--action-bar-height, 0px))" }}
       className="toaster group"
       icons={{
         success: (

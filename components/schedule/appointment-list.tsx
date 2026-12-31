@@ -1,13 +1,14 @@
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 
 import { PatientAvatar } from "@/components/patients/patient-avatar";
 import { StatusBadge } from "@/components/schedule/status-badge";
 import type { Appointment } from "@/lib/appointments";
 import { clockTime } from "@/lib/days";
-import { notAvailable } from "@/lib/not-available";
+import { treatmentNames } from "@/lib/home";
 import { formatPhone } from "@/lib/patients";
 
-const openAppointment = () => notAvailable("The appointment page");
+const appointmentPage = ({ id }: Appointment) => `/appointments/${id}`;
 
 function NameAndTags({ appointment }: { appointment: Appointment }) {
   const tags = [
@@ -30,17 +31,12 @@ function NameAndTags({ appointment }: { appointment: Appointment }) {
   );
 }
 
-const treatmentNames = ({ treatments }: Appointment) =>
-  treatments.map((treatment) => treatment.name).join(", ") ||
-  "No treatment added";
-
 function DesktopRow({ appointment }: { appointment: Appointment }) {
   const { clock, period } = clockTime(appointment.appointmentTime);
 
   return (
-    <button
-      type="button"
-      onClick={openAppointment}
+    <Link
+      href={appointmentPage(appointment)}
       className="hidden min-h-[66px] w-full grid-cols-[92px_minmax(0,1.1fr)_minmax(0,1.6fr)_104px_36px] items-center gap-x-4 text-left hover:bg-surface-tint/50 focus-visible:rounded-lg focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/45 md:grid"
     >
       <span className="pl-1 whitespace-nowrap tabular-nums">
@@ -70,7 +66,7 @@ function DesktopRow({ appointment }: { appointment: Appointment }) {
       <span className="flex size-9 items-center justify-center text-muted-foreground">
         <ChevronRight aria-hidden="true" className="size-[18px]" />
       </span>
-    </button>
+    </Link>
   );
 }
 
@@ -78,9 +74,8 @@ function PhoneRow({ appointment }: { appointment: Appointment }) {
   const { clock, period } = clockTime(appointment.appointmentTime);
 
   return (
-    <button
-      type="button"
-      onClick={openAppointment}
+    <Link
+      href={appointmentPage(appointment)}
       className="flex w-full items-start gap-3 px-4 py-[13px] text-left focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/45 md:hidden"
     >
       <span className="w-11 shrink-0 tabular-nums">
@@ -96,7 +91,7 @@ function PhoneRow({ appointment }: { appointment: Appointment }) {
         </span>
       </span>
       <StatusBadge status={appointment.status} />
-    </button>
+    </Link>
   );
 }
 

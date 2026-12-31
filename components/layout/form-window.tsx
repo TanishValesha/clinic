@@ -3,12 +3,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,6 +18,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 interface FormWindowProps {
   open: boolean;
@@ -34,6 +30,8 @@ interface FormWindowProps {
   busy: boolean;
   /** Field to focus when the window is opened with a mouse or keyboard. */
   firstFieldId: string;
+  /** Small is for a form of a few fields: narrower, and as high as needed. */
+  size?: "default" | "small";
   onClose: () => void;
   children: (requestClose: () => void) => React.ReactNode;
 }
@@ -46,6 +44,7 @@ export function FormWindow({
   hasChanges,
   busy,
   firstFieldId,
+  size = "default",
   onClose,
   children,
 }: FormWindowProps) {
@@ -98,7 +97,8 @@ export function FormWindow({
             className="text-base leading-5 data-[swipe-direction=down]:rounded-t-[24px] data-[swipe-direction=down]:border-t-0"
             style={
               {
-                "--drawer-content-height": "calc(100dvh - 72px)",
+                "--drawer-content-height":
+                  size === "small" ? "auto" : "calc(100dvh - 72px)",
                 "--drawer-content-max-height": "calc(100dvh - 72px)",
               } as React.CSSProperties
             }
@@ -111,42 +111,25 @@ export function FormWindow({
           <DialogContent
             showCloseButton={false}
             initialFocus={() => document.getElementById(firstFieldId)}
-            className="flex max-h-[calc(100dvh-48px)] w-[calc(100%-48px)] max-w-[920px] flex-col gap-0 overflow-hidden rounded-[18px] p-0 text-[15px] leading-5 shadow-2xl shadow-primary/30 ring-0 sm:max-w-[920px]"
+            className={cn(
+              "flex max-h-[calc(100dvh-48px)] w-[calc(100%-48px)] flex-col gap-0 overflow-hidden rounded-[18px] p-0 text-[15px] leading-5 shadow-2xl shadow-primary/30 ring-0",
+              size === "small" ? "sm:max-w-[760px]" : "sm:max-w-[920px]"
+            )}
           >
             {content}
           </DialogContent>
         </Dialog>
       )}
 
-      <AlertDialog open={open && confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent className="w-[calc(100%-32px)] gap-0 rounded-[18px] p-5 ring-0 data-[size=default]:max-w-sm">
-          <AlertDialogTitle className="text-lg leading-6">
-            Discard this form?
-          </AlertDialogTitle>
-          <AlertDialogDescription className="mt-1 text-[15px]">
-            What you filled in will be lost.
-          </AlertDialogDescription>
-          <div className="mt-5 flex gap-2.5 *:flex-1">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setConfirming(false)}
-            >
-              Keep editing
-            </Button>
-            <Button
-              variant="destructive"
-              size="lg"
-              onClick={() => {
-                setConfirming(false);
-                onClose();
-              }}
-            >
-              Discard
-            </Button>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={open && confirming}
+        title="Discard this form?"
+        description="What you filled in will be lost."
+        keepLabel="Keep editing"
+        confirmLabel="Discard"
+        onClose={() => setConfirming(false)}
+        onConfirm={onClose}
+      />
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import {
   BookingForm,
@@ -11,7 +12,8 @@ import {
 import { FormWindow } from "@/components/layout/form-window";
 import { createAppointment } from "@/lib/appointments";
 import { explainBookingError } from "@/lib/booking";
-import { todayInIndia } from "@/lib/days";
+import { dayOfMonth, shortMonth, todayInIndia } from "@/lib/days";
+import { formatTime } from "@/lib/times";
 import {
   bookingFormSchema,
   type BookingFormValues,
@@ -27,14 +29,6 @@ export interface BookingRequest {
   patient?: BookingPatient;
 }
 
-export interface Booked {
-  patientName: string;
-  /** YYYY-MM-DD */
-  date: string;
-  /** HH:mm */
-  time: string;
-}
-
 /** Open while there is a request. Set a new request each time it is opened. */
 export function BookAppointmentWindow({
   request,
@@ -43,7 +37,8 @@ export function BookAppointmentWindow({
 }: {
   request: BookingRequest | null;
   onClose: () => void;
-  onBooked: (booked: Booked) => void;
+  /** Called with the date of the new appointment, YYYY-MM-DD. */
+  onBooked?: (date: string) => void;
 }) {
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -85,11 +80,11 @@ export function BookAppointmentWindow({
     }
 
     close();
-    onBooked({
-      patientName: values.patient.name,
-      date: values.date,
-      time: values.time,
-    });
+    const { date, time } = values;
+    toast(
+      `${values.patient.name} booked, ${dayOfMonth(date)} ${shortMonth(date)} at ${formatTime(time)}`
+    );
+    onBooked?.(date);
   }
 
   return (

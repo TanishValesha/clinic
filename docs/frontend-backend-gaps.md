@@ -3,6 +3,17 @@
 What the design needs that the backend doesn't do yet. When an item is done,
 make the change in the last column and delete the row.
 
+## Home page (built)
+
+| Missing in the backend | What the page does for now | To connect it |
+|---|---|---|
+| Arrival time of a patient | Counts the wait from `updatedAt`, which editing the visit restarts | Store and return `arrivedAt`, then use it in `fetchArrivals` in `lib/home.ts` |
+| Health details in `GET /api/appointment` | Loads each waiting patient separately | Return them with today's appointments, then simplify `fetchArrivals` |
+| Weekly numbers and the follow-up list | Works them out in the browser from every appointment of the last 30 days and later. Correct, but slow for a very busy clinic | Add an endpoint for each, then replace `summariseWeek` and `findFollowUps` |
+
+When the appointments can't be loaded, the page shows sample data from
+`lib/sample-home.ts` with a notice. Remove this before real use.
+
 ## Patients page (built)
 
 | Missing in the backend | What the page does for now | To connect it |
@@ -31,9 +42,6 @@ list with the clinic owner.
 | Amount billed for a day | Shows the number of appointments only | Needs billing first. Then add it to `summarise` in `schedule-screen.tsx` |
 | Number of bookings per day | Loads every appointment for the 15 days around the selected day to find the days without bookings. Correct, but slow for a very busy clinic | Add an endpoint that returns counts per day, then load only the selected day in `use-schedule.ts` |
 
-The appointment page isn't built. Until then, rows call `openAppointment` in
-`appointment-list.tsx`.
-
 Cancelled appointments stay in the list but don't count as bookings: a day with
 only cancelled ones is striped. Confirm this with the clinic owner.
 
@@ -51,26 +59,40 @@ reason. The messages are in `explainBookingError` in `lib/booking.ts`.
 To open it from another page, such as Rebook, give `BookAppointmentWindow` a
 request with the `patient` and `day` filled in.
 
+## Appointment page (built)
+
+The page offers these, as designed. The API refuses them, and the page shows the
+reason and stays as it was. Status messages are in `explainStatusError` in
+`lib/visit-status.ts`. When the API allows one, it works without a page change.
+
+| Design | Backend today |
+|---|---|
+| A status can be moved back | Arrived, completed, missed and cancelled can't go back |
+| Arrived patients can be marked "Did not come" | Blocked |
+| Arrived patients can be rescheduled, and another day sets the status back to Booked | Blocked. When it is allowed, the API has to set the status: the page only shows it |
+| Every treatment can be removed | At least one is required |
+
+Also:
+
+- Cancelling needs a reason in the API, but the design only asks for
+  confirmation. `changeStatus` in `lib/appointments.ts` sends a fixed one.
+- Completing a visit, or marking "Did not come", is blocked before its time.
+- Treatments and notes are read-only once a visit is completed, missed or
+  cancelled, because the API refuses changes. The rule is `isOpen` in
+  `lib/visit-status.ts`.
+- `View profile` needs the patient profile page.
+
 ## Not designed or not built
 
 These controls show "isn't available yet": Billing, Dues, Reports, Growth, More,
-Notifications, Settings, Import, Collect, the patient profile and the
-appointment page. Search the code
+Notifications, Settings, Import, Collect and the patient profile. Search the code
 for `notAvailable(`.
 
 The original logo file is still needed. Replace `components/layout/logo.tsx`.
 
-## Coming screens
-
-| Design | Backend today | Screen |
-|---|---|---|
-| A status can be moved back | Completed, missed and cancelled are final | Appointment |
-| Arrived patients can be rescheduled or marked "Did not come" | Blocked | Appointment |
-| Cancelling only asks for confirmation | A reason is required | Appointment |
-| Minutes waited | Arrival time isn't stored | Home |
-
 ## Before real patient data
 
+- Remove the sample data from the Home page (`lib/sample-home.ts`).
 - Nothing requires sign-in yet, including the API.
 - Patient searches send the name or phone number in the API URL, and a failed
   database query logs its values. Both can put patient details in server logs.

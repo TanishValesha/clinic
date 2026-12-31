@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { todayInIndia } from "@/lib/days";
+import { timeInIndia } from "@/lib/times";
 
 function subscribe(onChange: () => void) {
   const timer = setInterval(onChange, 60_000);
@@ -18,4 +19,9 @@ function subscribe(onChange: () => void) {
  */
 export function useToday() {
   return useSyncExternalStore(subscribe, todayInIndia, () => null);
+}
+
+/** The time in India as HH:mm, moving on by itself. Null on the server. */
+export function useTimeNow() {
+  return useSyncExternalStore(subscribe, timeInIndia, () => null);
 }

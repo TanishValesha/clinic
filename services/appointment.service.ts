@@ -275,6 +275,7 @@ export async function getAppointmentById(id: string) {
       isWalkIn: appointments.isWalkIn,
       isOnline: appointments.isOnline,
       cancellationReason: appointments.cancellationReason,
+      completionRemark: appointments.completionRemark,
       createdAt: appointments.createdAt,
       updatedAt: appointments.updatedAt,
 
@@ -466,10 +467,33 @@ export async function updateAppointmentDetails(
 
 
 
+/** Changes the remark of a completed visit. An empty one removes it. */
+export async function updateRemark(id: string, remark: string | null) {
+  // A completed visit can't get another status, so this is never too late
+  const [updated] = await db
+    .update(appointments)
+    .set({ completionRemark: remark || null })
+    .where(and(eq(appointments.id, id), eq(appointments.status, "COMPLETED")))
+    .returning({
+      id: appointments.id,
+      completionRemark: appointments.completionRemark,
+    });
+
+  if (updated) return updated;
+
+  const [existing] = await db
+    .select({ id: appointments.id })
+    .from(appointments)
+    .where(eq(appointments.id, id));
+
+  throw new Error(existing ? "VISIT_NOT_COMPLETED" : "APPOINTMENT_NOT_FOUND");
+}
+
 export async function updateAppointmentStatus(
   id: string,
   newStatus: AppointmentStatus,
-  cancellationReason?: string
+  cancellationReason?: string,
+  completionRemark?: string | null
 ) {
   const [existingAppointment] = await db
     .select()
@@ -506,6 +530,10 @@ export async function updateAppointmentStatus(
         cancellationReason:
           newStatus === "CANCELLED"
             ? cancellationReason
+            : null,
+        completionRemark:
+          newStatus === "COMPLETED"
+            ? completionRemark || null
             : null,
         updatedAt: new Date(),
       })

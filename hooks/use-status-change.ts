@@ -20,17 +20,21 @@ export function useStatusChange(
 ) {
   const [savingId, setSavingId] = useState<string | null>(null);
 
+  /** Gives false when the appointment still has the same status. */
   async function saveStatus(
     appointment: Omit<Appointment, "patientId">,
-    next: AppointmentStatus
+    next: AppointmentStatus,
+    /** Only for completing a visit. */
+    remark: string | null = null
   ) {
     const { id, status, patient } = appointment;
     setSavingId(id);
 
     try {
-      await changeStatus(id, next);
-      onChange(id, { status: next });
+      await changeStatus(id, next, remark);
+      onChange(id, { status: next, completionRemark: remark });
       toast(describe(patient.name, status, next));
+      return true;
     } catch (error) {
       // It may have been refused because someone else changed it meanwhile
       const latest = await fetchAppointment(id).catch(() => null);
@@ -38,9 +42,10 @@ export function useStatusChange(
       if (latest && latest.status !== status) {
         onChange(id, latest);
         toast.error("Someone else has just changed this appointment");
-      } else {
-        toast.error(explainStatusError(error, appointment, next));
+        return true;
       }
+      toast.error(explainStatusError(error, appointment, next));
+      return false;
     } finally {
       setSavingId(null);
     }

@@ -53,6 +53,9 @@ export const appointments = pgTable("appointments", {
 
   cancellationReason: text("cancellation_reason"),
 
+  // How the visit went. Only for completed visits, and can be changed later
+  completionRemark: text("completion_remark"),
+
   createdAt: timestamp("created_at", {
     withTimezone: true,
   }).notNull().defaultNow(),

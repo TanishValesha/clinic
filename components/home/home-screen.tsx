@@ -5,6 +5,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import {
+  CompleteWindow,
+  useCompleteWindow,
+} from "@/components/appointment/complete-window";
+import {
   BookAppointmentWindow,
   type BookingRequest,
 } from "@/components/booking/book-appointment-window";
@@ -60,6 +64,7 @@ export function HomeScreen() {
 
   const home = useHome(today);
   const { todays, waiting, week } = home;
+  const completing = useCompleteWindow();
   const { savingId, saveStatus } = useStatusChange(home.change, describe);
 
   return (
@@ -126,7 +131,7 @@ export function HomeScreen() {
                 now={now}
                 savingId={savingId}
                 linkTo={linkTo}
-                onComplete={(item) => saveStatus(item, "COMPLETED")}
+                onComplete={completing.open}
               />
               <ComingUp
                 appointments={todays.filter(
@@ -172,6 +177,11 @@ export function HomeScreen() {
         )}
       </PageFrame>
 
+      <CompleteWindow
+        {...completing.props}
+        savingId={savingId}
+        onComplete={(item, remark) => saveStatus(item, "COMPLETED", remark)}
+      />
       <BookAppointmentWindow
         request={booking}
         onClose={() => setBooking(null)}

@@ -55,12 +55,13 @@ export async function PATCH(
       );
     }
 
-    const { status, cancellationReason } = parsed.data;
+    const { status, cancellationReason, completionRemark } = parsed.data;
 
     const appointment = await updateAppointmentStatus(
       id,
       status,
-      cancellationReason ?? undefined
+      cancellationReason ?? undefined,
+      completionRemark
     );
 
     return NextResponse.json(

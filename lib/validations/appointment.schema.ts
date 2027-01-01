@@ -90,6 +90,13 @@ export const getAppointmentsQuerySchema = z
     limit: query.limit ?? (query.date ? 100 : 10),
   }));
 
+export const REMARK_LENGTH = 1000;
+
+const remarkSchema = z.string().trim().max(REMARK_LENGTH).nullable();
+
+/** An empty remark removes it. */
+export const updateRemarkSchema = z.object({ remark: remarkSchema });
+
 export const updateAppointmentStatusSchema = z.object({
   status: z.enum([
     "SCHEDULED",
@@ -100,6 +107,9 @@ export const updateAppointmentStatusSchema = z.object({
   ]),
 
   cancellationReason: z.string().trim().nullable().optional(),
+
+  // Only kept when the visit is completed
+  completionRemark: remarkSchema.optional(),
 }).refine(
   (data) =>
     data.status !== "CANCELLED" ||

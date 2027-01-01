@@ -16,7 +16,7 @@ All names, phone numbers, health details and statistics in the pictures are samp
 
 ## 1. Look
 
-- **Font:** Google Sans, from `@fontsource-variable/google-sans`. Weight 400 for text, 500 for headings, names and numbers. Never use 600 or 700.
+- **Font:** Google Sans, from `@fontsource-variable/google-sans`. Weight 400 for text, 500 for headings, names, numbers and the text in buttons. Never use 600 or 700.
 - **Sizes:** page title 32px (22px on phones), section title 17-18px, body 15px (16px inside phone forms), secondary text 14px, smallest text 13px. Phone bottom-menu labels are 12px.
 - **Numbers:** use `tabular-nums` for times, phones, prices and counts.
 - **Radius:** 10px for buttons and inputs, 12px for option cards, 14px for popovers and alert boxes, 18px for windows, 24px for the top corners of phone sheets.
@@ -102,6 +102,8 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 - Back link, name, status, Walk-in and Online tags, date, time, phone, **Call**, "..." menu and the main button.
 - **Progress:** Booked > Arrived > Completed. Main button: Booked shows **Mark as arrived**, Arrived shows **Complete visit**, Completed shows none.
 - **"..." menu:** shows only what the current status allows. Booked: Reschedule, Did not come, Cancel appointment (asks first). Arrived: Cancel appointment. Completed, cancelled and missed visits have no menu. Picture 06b shows more than this.
+- **Complete visit**, here and on Home, opens a small window with an optional Remark (up to 1,000 characters) before the visit is completed. No picture.
+- **Remark** (completed visits only): how the visit went, with **Add remark** or **Edit** at any time after. It is separate from the appointment notes, which are locked after completion. It stands on a lavender (`accent`) background.
 - Rescheduling to another day sets the status back to Booked.
 - **Health alerts:** allergies, conditions and current medicines. With nothing recorded, show "Nothing recorded yet. Check with the patient before treatment." Never write "None", because nothing recorded does not mean there are no allergies. On phones this comes before treatments.
 - Treatments (add, remove, total), editable notes, patient details and past visits.

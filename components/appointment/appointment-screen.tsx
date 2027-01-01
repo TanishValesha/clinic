@@ -10,6 +10,10 @@ import {
 } from "@/components/appointment/appointment-header";
 import { AppointmentSkeleton } from "@/components/appointment/appointment-skeleton";
 import {
+  CompleteWindow,
+  useCompleteWindow,
+} from "@/components/appointment/complete-window";
+import {
   HealthAlerts,
   PastVisits,
   PatientDetails,
@@ -17,6 +21,7 @@ import {
 import { RescheduleWindow } from "@/components/appointment/reschedule-window";
 import { VisitCharge } from "@/components/appointment/visit-charge";
 import { VisitNotes } from "@/components/appointment/visit-notes";
+import { VisitRemark } from "@/components/appointment/visit-remark";
 import { VisitTreatments } from "@/components/appointment/visit-treatments";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -81,6 +86,7 @@ function Visit({
   const { id, patient, appointmentDate, appointmentTime } = appointment;
   const [rescheduling, setRescheduling] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const completing = useCompleteWindow();
 
   const record = useLoad(patient.id, (signal) =>
     fetchPatient(patient.id, signal)
@@ -100,7 +106,10 @@ function Visit({
         appointment={appointment}
         backTo={backTo}
         busy={savingId === id}
-        onChangeStatus={(next) => saveStatus(appointment, next)}
+        onChangeStatus={(next) => {
+          if (next === "COMPLETED") completing.open(appointment);
+          else void saveStatus(appointment, next);
+        }}
         onReschedule={() => setRescheduling(true)}
         onCancel={() => setCancelling(true)}
       />
@@ -113,7 +122,13 @@ function Visit({
               onChange={(treatments) => onChange({ treatments })}
             />
             {appointment.status === "COMPLETED" && (
-              <VisitCharge appointment={appointment} />
+              <>
+                <VisitCharge appointment={appointment} />
+                <VisitRemark
+                  appointment={appointment}
+                  onSaved={(completionRemark) => onChange({ completionRemark })}
+                />
+              </>
             )}
             <VisitNotes
               appointment={appointment}
@@ -145,6 +160,11 @@ function Visit({
             ...(date !== appointmentDate && { status: "SCHEDULED" }),
           })
         }
+      />
+      <CompleteWindow
+        {...completing.props}
+        savingId={savingId}
+        onComplete={(item, remark) => saveStatus(item, "COMPLETED", remark)}
       />
       <ConfirmDialog
         open={cancelling}
@@ -179,9 +199,7 @@ export function AppointmentScreen({
       <Visit
         appointment={appointment}
         backTo={backTo}
-        onChange={(change) =>
-          update((current) => ({ ...current, ...change }))
-        }
+        onChange={(change) => update((current) => ({ ...current, ...change }))}
       />
     );
   }

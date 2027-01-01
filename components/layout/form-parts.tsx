@@ -88,12 +88,15 @@ export function FormFooter({
   busyAction,
   busy,
   error,
+  variant,
   onCancel,
 }: {
   action: string;
   busyAction: string;
   busy: boolean;
   error: string | null;
+  /** Brand is for moving a visit forward. */
+  variant?: "default" | "brand";
   onCancel: () => void;
 }) {
   return (
@@ -114,6 +117,7 @@ export function FormFooter({
         </Button>
         <Button
           type="submit"
+          variant={variant}
           size="lg"
           className="px-5 max-md:text-base max-md:leading-5"
           disabled={busy}

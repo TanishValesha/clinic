@@ -28,6 +28,8 @@ export interface Appointment {
 
 /** One appointment on its own, which the API sends without `patientId`. */
 export type AppointmentDetails = Omit<Appointment, "patientId"> & {
+  /** How the visit went, once it is completed. */
+  completionRemark: string | null;
   /** When it was last changed. */
   updatedAt: string;
 };
@@ -170,9 +172,14 @@ export async function fetchPastVisits(
   );
 }
 
-export const changeStatus = (id: string, status: AppointmentStatus) =>
+export const changeStatus = (
+  id: string,
+  status: AppointmentStatus,
+  completionRemark: string | null = null
+) =>
   change(`/${id}/status`, {
     status,
+    ...(status === "COMPLETED" && { completionRemark }),
     // The API needs a reason, but the design doesn't ask for one
     ...(status === "CANCELLED" && {
       cancellationReason: "Cancelled by the clinic",
@@ -181,6 +188,9 @@ export const changeStatus = (id: string, status: AppointmentStatus) =>
 
 export const reschedule = (id: string, date: string, time: string) =>
   change(`/${id}`, { appointmentDate: date, appointmentTime: time });
+
+export const saveRemark = (id: string, remark: string | null) =>
+  change(`/${id}/remark`, { remark });
 
 export const saveDetails = (id: string, details: UpdateAppointmentDetailsInput) =>
   change(`/${id}/details`, details);

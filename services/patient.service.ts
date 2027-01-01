@@ -6,11 +6,13 @@ import {
   desc,
   asc,
   count,
+  max,
   arrayContains,
 } from "drizzle-orm";
 
 import { db } from "@/db";
-import { patients } from "@/db/schema/patient";
+import { appointments, patients } from "@/db/schema";
+import { balanceQuery } from "@/services/account.service";
 import { CreatePatientInput, UpdatePatientInput } from "@/lib/validations/patient.schema";
 
 interface GetPatientsParams {
@@ -96,6 +98,20 @@ export async function getPatients(params: GetPatientsParams) {
 
   const offset = (page - 1) * limit;
 
+  // The latest completed appointment. Booked, missed and cancelled ones
+  // are not visits.
+  const lastVisits = db
+    .select({
+      patientId: appointments.patientId,
+      lastVisit: max(appointments.appointmentDate).as("last_visit"),
+    })
+    .from(appointments)
+    .where(eq(appointments.status, "COMPLETED"))
+    .groupBy(appointments.patientId)
+    .as("last_visits");
+
+  const { charged, paid, balanceDue } = balanceQuery();
+
   const [data, totalResult] = await Promise.all([
     db
       .select({
@@ -112,8 +128,13 @@ export async function getPatients(params: GetPatientsParams) {
         isArchived: patients.isArchived,
         createdAt: patients.createdAt,
         updatedAt: patients.updatedAt,
+        lastVisit: lastVisits.lastVisit,
+        balanceDue,
       })
       .from(patients)
+      .leftJoin(lastVisits, eq(lastVisits.patientId, patients.id))
+      .leftJoin(charged, eq(charged.patientId, patients.id))
+      .leftJoin(paid, eq(paid.patientId, patients.id))
       .where(whereCondition)
       .orderBy(sortDirection)
       .limit(limit)

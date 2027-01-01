@@ -8,6 +8,7 @@ import {
   gte,
   lte,
   count,
+  sum,
   sql,
 } from "drizzle-orm";
 
@@ -15,6 +16,7 @@ import { db } from "@/db";
 import {
   appointments,
   appointmentTreatments,
+  charges,
   treatments,
   patients,
 } from "@/db/schema";
@@ -495,32 +497,54 @@ export async function updateAppointmentStatus(
     );
   }
 
-  const [updatedAppointment] = await db
-    .update(appointments)
-    .set({
-      status: newStatus,
-      cancellationReason:
-        newStatus === "CANCELLED"
-          ? cancellationReason
-          : null,
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(appointments.id, id),
-        eq(
-          appointments.status,
-          existingAppointment.status
-        ),
-        sql`${appointments.appointmentDate} = ${existingAppointment.appointmentDate}`,
-        sql`${appointments.appointmentTime} = ${existingAppointment.appointmentTime}`
+  // The status and the charge are saved together, or not at all
+  return await db.transaction(async (tx) => {
+    const [updatedAppointment] = await tx
+      .update(appointments)
+      .set({
+        status: newStatus,
+        cancellationReason:
+          newStatus === "CANCELLED"
+            ? cancellationReason
+            : null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(appointments.id, id),
+          eq(
+            appointments.status,
+            existingAppointment.status
+          ),
+          sql`${appointments.appointmentDate} = ${existingAppointment.appointmentDate}`,
+          sql`${appointments.appointmentTime} = ${existingAppointment.appointmentTime}`
+        )
       )
-    )
-    .returning();
+      .returning();
 
-  if (!updatedAppointment) {
-    throw new Error("APPOINTMENT_CHANGED");
-  }
+    if (!updatedAppointment) {
+      throw new Error("APPOINTMENT_CHANGED");
+    }
 
-  return updatedAppointment;
+    if (newStatus === "COMPLETED") {
+      // Read after the update, which locks the appointment, so its
+      // treatments can't change in between
+      const [{ total }] = await tx
+        .select({ total: sum(appointmentTreatments.price) })
+        .from(appointmentTreatments)
+        .where(eq(appointmentTreatments.appointmentId, id));
+
+      // Empty when the visit has no treatments, so nothing is owed
+      if (total !== null) {
+        await tx.insert(charges).values({
+          patientId: updatedAppointment.patientId,
+          appointmentId: id,
+          amount: total,
+          chargeDate: updatedAppointment.appointmentDate,
+        });
+      }
+    }
+
+    return updatedAppointment;
+  });
 }

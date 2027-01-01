@@ -14,9 +14,9 @@ export interface PatientRow {
   name: string;
   phone: string;
   whatsappOptOut: boolean;
-  /** YYYY-MM-DD, or null if never visited. The API doesn't send this yet. */
+  /** YYYY-MM-DD, or null if never visited. */
   lastVisit?: string | null;
-  /** Rupees. The API doesn't send this yet. */
+  /** Rupees */
   balanceDue?: number;
 }
 

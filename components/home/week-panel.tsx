@@ -1,3 +1,4 @@
+import { LoadProblem } from "@/components/layout/load-problem";
 import { shortWeekday, weekday } from "@/lib/days";
 import type { summariseWeek } from "@/lib/home";
 import { cn } from "@/lib/utils";
@@ -14,17 +15,15 @@ function barColor(day: string, today: string) {
 
 /** This week's numbers. There are no amounts of money on the Home page. */
 export function WeekPanel({
-  week: { total, days, patients, topTreatments },
-  newPatients,
+  week: { total, days, patients, newPatients, topTreatments },
   today,
-  hasSampleShare,
+  newPatientsFailed,
+  onRetry,
 }: {
   week: ReturnType<typeof summariseWeek>;
-  /** Null while loading. */
-  newPatients: number | null;
   today: string;
-  /** New patients couldn't be loaded, so that number is made up. */
-  hasSampleShare: boolean;
+  newPatientsFailed: boolean;
+  onRetry: () => void;
 }) {
   // One more than the busiest day, so that its bar doesn't fill the track
   const most = Math.max(...days.map(({ count }) => count)) + 1;
@@ -49,10 +48,7 @@ export function WeekPanel({
                 aria-label={`${weekday(day)}${isToday ? ", today" : ""}: ${count}`}
                 className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
               >
-                <span
-                  aria-hidden="true"
-                  className="font-medium tabular-nums"
-                >
+                <span aria-hidden="true" className="font-medium tabular-nums">
                   {count}
                 </span>
                 <span className="flex h-[130px] w-full items-end overflow-hidden rounded-[12px] bg-stripes md:h-44">
@@ -83,38 +79,43 @@ export function WeekPanel({
         aria-label="New and returning patients"
         className="flex flex-col gap-3"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className={headingStyle}>New and returning</h2>
-          {hasSampleShare && (
-            <span className="text-sm text-muted-foreground">Sample data</span>
-          )}
-        </div>
-        <div aria-hidden="true" className="flex h-3 gap-[3px]">
-          {(patients === 0 || newPatients === null) && (
-            <span className="flex-1 rounded-[6px] bg-chart-5" />
-          )}
-          {newPatients !== null && newPatients > 0 && (
-            <span
-              className="rounded-[3px] bg-chart-1 first:rounded-l-[6px] last:rounded-r-[6px]"
-              style={{ flex: newPatients }}
-            />
-          )}
-          {returning !== null && returning > 0 && (
-            <span
-              className="rounded-[3px] bg-chart-2 first:rounded-l-[6px] last:rounded-r-[6px]"
-              style={{ flex: returning }}
-            />
-          )}
-        </div>
-        <div className="flex justify-between gap-3">
-          <span>
-            <span className="font-medium">{newPatients ?? "–"}</span> new{" "}
-            {newPatients === 1 ? "patient" : "patients"}
-          </span>
-          <span>
-            <span className="font-medium">{returning ?? "–"}</span> returning
-          </span>
-        </div>
+        <h2 className={headingStyle}>New and returning</h2>
+        {newPatientsFailed ? (
+          <LoadProblem
+            text="New patients couldn’t be loaded"
+            onRetry={onRetry}
+          />
+        ) : (
+          <>
+            <div aria-hidden="true" className="flex h-3 gap-[3px]">
+              {(patients === 0 || newPatients === null) && (
+                <span className="flex-1 rounded-[6px] bg-chart-5" />
+              )}
+              {newPatients !== null && newPatients > 0 && (
+                <span
+                  className="rounded-[3px] bg-chart-1 first:rounded-l-[6px] last:rounded-r-[6px]"
+                  style={{ flex: newPatients }}
+                />
+              )}
+              {returning !== null && returning > 0 && (
+                <span
+                  className="rounded-[3px] bg-chart-2 first:rounded-l-[6px] last:rounded-r-[6px]"
+                  style={{ flex: returning }}
+                />
+              )}
+            </div>
+            <div className="flex justify-between gap-3">
+              <span>
+                <span className="font-medium">{newPatients ?? "–"}</span> new{" "}
+                {newPatients === 1 ? "patient" : "patients"}
+              </span>
+              <span>
+                <span className="font-medium">{returning ?? "–"}</span>{" "}
+                returning
+              </span>
+            </div>
+          </>
+        )}
       </section>
 
       <section
@@ -134,7 +135,10 @@ export function WeekPanel({
                   <span className="min-w-0 wrap-anywhere">{name}</span>
                   <span className="font-medium tabular-nums">{count}</span>
                 </span>
-                <span aria-hidden="true" className="h-1.5 rounded-[3px] bg-chart-5">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 rounded-[3px] bg-chart-5"
+                >
                   <span
                     className="block h-full rounded-[3px] bg-chart-4"
                     style={{ width: share(count, topTreatments[0].count) }}

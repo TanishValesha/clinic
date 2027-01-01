@@ -8,19 +8,12 @@ import {
   summariseWeek,
 } from "@/lib/home";
 import { fetchPatientsAddedSince } from "@/lib/patients";
-import {
-  SAMPLE_NEW_SHARE,
-  sampleArrivals,
-  sampleFollowUps,
-  sampleNewPatients,
-  sampleWeek,
-} from "@/lib/sample-home";
 
 /**
- * Everything on the Home page, or sample data when it can't be loaded. The day
- * and time are null on the server, where nothing is loaded.
+ * Everything on the Home page. The day is null on the server, where nothing is
+ * loaded.
  */
-export function useHome(today: string | null, now: string | null) {
+export function useHome(today: string | null) {
   const monday = today && startOfWeek(today);
 
   // The week loads on its own, because the page can't do without it
@@ -34,33 +27,20 @@ export function useHome(today: string | null, now: string | null) {
     fetchPatientsAddedSince(monday!, signal)
   );
 
-  const isSample = Boolean(today && week.error);
-  const appointments = today && isSample ? sampleWeek(today) : week.data;
+  const appointments = week.data;
   const todays = appointments?.filter(
     ({ appointmentDate }) => appointmentDate === today
   );
   const waiting = todays?.filter(({ status }) => status === "ARRIVED") ?? [];
 
   const arrivals = useLoad(
-    isSample || waiting.length === 0
-      ? null
-      : waiting.map(({ id }) => id).join(),
+    waiting.length === 0 ? null : waiting.map(({ id }) => id).join(),
     (signal) => fetchArrivals(waiting, signal)
   );
 
   const summary =
-    today &&
-    appointments &&
-    summariseWeek(
-      appointments,
-      today,
-      isSample ? sampleNewPatients : added.data
-    );
-  const hasSampleShare = !isSample && Boolean(added.error);
-  const recentAppointments =
-    today && isSample ? sampleFollowUps(today) : recent.data;
-  const followUps =
-    today && recentAppointments && findFollowUps(recentAppointments, today);
+    today && appointments && summariseWeek(appointments, today, added.data);
+  const followUps = today && recent.data && findFollowUps(recent.data, today);
 
   function reload() {
     week.retry();
@@ -69,22 +49,16 @@ export function useHome(today: string | null, now: string | null) {
   }
 
   return {
-    /** Everything is made up, because the clinic's data couldn't be loaded. */
-    isSample,
+    /** The appointments couldn't be loaded, so there is nothing to show. */
+    failed: Boolean(week.error),
     /** Null until the appointments have loaded. */
     todays: todays ?? null,
     waiting,
-    arrivals: isSample && now ? sampleArrivals(now) : arrivals.latest,
+    arrivals: arrivals.latest,
     week: summary || null,
-    /** Null until it is known who is new. */
-    newPatients:
-      summary && hasSampleShare
-        ? Math.round(summary.patients * SAMPLE_NEW_SHARE)
-        : (summary || null)?.newPatients ?? null,
-    /** Only the number of new patients is made up. */
-    hasSampleShare,
+    newPatientsFailed: Boolean(added.error),
     followUps: followUps || null,
-    followUpsFailed: !isSample && Boolean(recent.error),
+    followUpsFailed: Boolean(recent.error),
     reload,
     change: (id: string, change: Partial<Appointment>) =>
       week.update((items) =>

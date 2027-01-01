@@ -43,6 +43,13 @@
       "when": 1798760510687,
       "tag": "0005_payment_visit",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798797833522,
+      "tag": "0006_charge_adjustments",
+      "breakpoints": true
     }
   ]
 }

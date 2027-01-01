@@ -35,6 +35,9 @@ export async function getPatientAccount(patientId: string) {
           amount: charges.amount,
           discount: charges.discount,
           note: charges.note,
+          originalAmount: charges.originalAmount,
+          adjustedAt: charges.adjustedAt,
+          adjustmentReason: charges.adjustmentReason,
         })
         .from(charges)
         .where(eq(charges.patientId, patientId))
@@ -82,6 +85,8 @@ export async function getPatientAccount(patientId: string) {
     // Oldest first
     charges: account.charges.map((charge) => ({
       ...charge,
+      originalAmount:
+        charge.originalAmount === null ? null : Number(charge.originalAmount),
       treatments: treatmentList
         .filter(
           (treatment) => treatment.appointmentId === charge.appointmentId

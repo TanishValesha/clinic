@@ -11,9 +11,6 @@ make the change in the last column and delete the row.
 | Health details in `GET /api/appointment` | Loads each waiting patient separately | Return them with today's appointments, then simplify `fetchArrivals` |
 | Weekly numbers and the follow-up list | Works them out in the browser from every appointment of the last 30 days and later. Correct, but slow for a very busy clinic | Add an endpoint for each, then replace `summariseWeek` and `findFollowUps` |
 
-When the appointments can't be loaded, the page shows sample data from
-`lib/sample-home.ts` with a notice. Remove this before real use.
-
 ## Patients page (built)
 
 | Missing in the backend | What the page does for now | To connect it |
@@ -36,6 +33,13 @@ and the oldest-first rule in `lib/allocate-payments.ts`.
 | Missing in the backend | What the page does for now | To connect it |
 |---|---|---|
 | Who cancelled a payment, and who may | Nothing. Anyone can cancel, and only the time and reason are stored | Needs sign-in. Then check and store the user in `cancelPayment` in `payment.service.ts` |
+
+## Charge on the appointment page (built)
+
+| Missing in the backend | What the page does for now | To connect it |
+|---|---|---|
+| Who changed a charge | Nothing. Only the time, the reason and the original amount are stored | Needs sign-in. Then store the user in `charge.service.ts` |
+| Every change, when a charge is changed more than once | Keeps the original amount and the last change only | Add a table with one row per change |
 
 ## Add patient form (built)
 
@@ -111,7 +115,6 @@ Notifications, Settings, Import, and WhatsApp on the Dues page. Search the code 
 
 ## Before real patient data
 
-- Remove the sample data from the Home page (`lib/sample-home.ts`).
 - Nothing requires sign-in yet, including the API.
 - Patient searches send the name or phone number in the API URL, and a failed
   database query logs its values. Both can put patient details in server logs.

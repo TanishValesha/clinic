@@ -7,7 +7,12 @@ import { useLoad } from "@/hooks/use-load";
 import { shortDate } from "@/lib/days";
 import { type Due, visitsToShow } from "@/lib/dues";
 import { formatRupees } from "@/lib/patients";
-import { type Charge, chargeName, fetchAccount } from "@/lib/payments";
+import {
+  type Charge,
+  chargeName,
+  describeAdjustments,
+  fetchAccount,
+} from "@/lib/payments";
 import { cn } from "@/lib/utils";
 
 /** Paid visits that show at first. Someone who comes often has many. */
@@ -19,6 +24,7 @@ const visitStyle =
 
 function Visit({ charge }: { charge: Charge }) {
   const total = charge.paid + charge.due;
+  const adjustments = describeAdjustments(charge);
   const [status, badge] =
     charge.due === 0
       ? ["Paid", "bg-status-completed text-status-completed-foreground"]
@@ -43,6 +49,11 @@ function Visit({ charge }: { charge: Charge }) {
       </span>
       <span className="text-muted-foreground wrap-anywhere max-lg:text-sm lg:col-start-2 lg:row-start-1 lg:text-foreground">
         {chargeName(charge)}
+        {adjustments && (
+          <span className="block text-sm leading-5 text-muted-foreground">
+            {adjustments}
+          </span>
+        )}
       </span>
       <span
         className={cn(

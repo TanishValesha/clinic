@@ -34,9 +34,9 @@ interface FormWindowProps {
   firstFieldId: string;
   /**
    * Small is for a form of a few fields: narrower, and as high as needed.
-   * Narrow is for a form of one column.
+   * Narrow is for a form of one column, and compact for a short one.
    */
-  size?: "default" | "small" | "narrow";
+  size?: "default" | "small" | "narrow" | "compact";
   onClose: () => void;
   children: (requestClose: () => void) => React.ReactNode;
 }
@@ -45,6 +45,7 @@ const widths = {
   default: "sm:max-w-[920px]",
   small: "sm:max-w-[760px]",
   narrow: "sm:max-w-[580px]",
+  compact: "sm:max-w-[480px]",
 };
 
 /** A form in a dialog on desktop, and in a sheet from the bottom on phones. */
@@ -86,7 +87,7 @@ export function FormWindow({
       <div
         className={cn(
           "flex shrink-0 items-center gap-3 border-b bg-muted px-4 py-3",
-          size === "narrow" ? "md:px-6" : "md:px-7"
+          size === "narrow" || size === "compact" ? "md:px-6" : "md:px-7"
         )}
       >
         {leading}
@@ -116,8 +117,11 @@ export function FormWindow({
             style={
               {
                 "--drawer-content-height":
-                  size === "small" ? "auto" : "calc(var(--screen-height) - 72px)",
-                "--drawer-content-max-height": "calc(var(--screen-height) - 72px)",
+                  size === "small" || size === "compact"
+                    ? "auto"
+                    : "calc(var(--screen-height) - 72px)",
+                "--drawer-content-max-height":
+                  "calc(var(--screen-height) - 72px)",
               } as React.CSSProperties
             }
           >

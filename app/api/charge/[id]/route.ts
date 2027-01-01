@@ -3,9 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { formatRupees } from "@/lib/patients";
 import {
   chargeIdSchema,
-  updateDiscountSchema,
+  updateChargeSchema,
 } from "@/lib/validations/charge.schema";
-import { DiscountTooHighError, updateDiscount } from "@/services/charge.service";
+import {
+  ChargeTooLowError,
+  DiscountTooHighError,
+  updateCharge,
+} from "@/services/charge.service";
 
 export async function PATCH(
   req: NextRequest,
@@ -22,24 +26,24 @@ export async function PATCH(
     }
 
     const body = await req.json().catch(() => null);
-    const parsed = updateDiscountSchema.safeParse(body);
+    const parsed = updateChargeSchema.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid discount",
+          message: "Invalid charge",
           errors: parsed.error.issues,
         },
         { status: 400 }
       );
     }
 
-    const charge = await updateDiscount(id, parsed.data.discount);
+    const charge = await updateCharge(id, parsed.data);
 
     return NextResponse.json({
       success: true,
-      message: "Discount saved successfully",
+      message: "Charge saved successfully",
       data: charge,
     });
   } catch (error) {
@@ -53,6 +57,16 @@ export async function PATCH(
       );
     }
 
+    if (error instanceof ChargeTooLowError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `${formatRupees(error.paid)} is already paid, so the charge can't be less`,
+        },
+        { status: 409 }
+      );
+    }
+
     if (error instanceof Error && error.message === "CHARGE_NOT_FOUND") {
       return NextResponse.json(
         { success: false, message: "Charge not found" },
@@ -60,10 +74,10 @@ export async function PATCH(
       );
     }
 
-    console.error("Update discount error:", error);
+    console.error("Update charge error:", error);
 
     return NextResponse.json(
-      { success: false, message: "Failed to save the discount" },
+      { success: false, message: "Failed to save the charge" },
       { status: 500 }
     );
   }

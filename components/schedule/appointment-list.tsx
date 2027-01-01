@@ -95,14 +95,16 @@ function PhoneRow({ appointment }: { appointment: Appointment }) {
   );
 }
 
+/** The appointments of a day, with the latest time at the top. */
 export function AppointmentList({
   appointments,
 }: {
+  /** In time order. */
   appointments: Appointment[];
 }) {
   return (
     <ul>
-      {appointments.map((appointment) => (
+      {[...appointments].reverse().map((appointment) => (
         <li key={appointment.id} className="border-b border-row-border">
           <DesktopRow appointment={appointment} />
           <PhoneRow appointment={appointment} />

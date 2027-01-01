@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { charges, payments } from "@/db/schema";
 import { allocatePayments } from "@/lib/allocate-payments";
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
  * Every patient's balance, for a query on patients. Join `charged` and `paid`

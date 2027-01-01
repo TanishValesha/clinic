@@ -1,4 +1,5 @@
-import { ApiError } from "@/lib/patients";
+import { ApiError, formatRupees } from "@/lib/patients";
+import type { AddVisitChargeInput } from "@/lib/validations/charge.schema";
 import type { CreatePaymentInput } from "@/lib/validations/payment.schema";
 
 /** What is owed for one visit, or an old due that was entered by hand. */
@@ -7,6 +8,17 @@ export interface Charge {
   appointmentId: string | null;
   /** YYYY-MM-DD */
   chargeDate: string;
+  /** Rupees, before the discount. */
+  amount: number;
+  discount: number;
+  /**
+   * What the amount was before it was changed by hand, or 0 when the visit had
+   * none. Null when it is unchanged.
+   */
+  originalAmount: number | null;
+  /** When the amount or the discount was last changed by hand. */
+  adjustedAt: string | null;
+  adjustmentReason: string | null;
   /** Rupees received so far. */
   paid: number;
   /** Rupees still to pay. */
@@ -26,6 +38,44 @@ export const chargeName = ({ treatments, note, appointmentId }: Charge) =>
   treatments.join(", ") ||
   note ||
   (appointmentId ? "Treatment not recorded" : "Old due");
+
+/** What was changed by hand, such as "Charge changed by hand, was ₹7,000". */
+export function describeAdjustments({
+  originalAmount,
+  discount,
+}: Pick<Charge, "originalAmount" | "discount">) {
+  const parts: string[] = [];
+
+  if (originalAmount === 0) parts.push("Charge entered by hand");
+  else if (originalAmount !== null) {
+    parts.push(`Charge changed by hand, was ${formatRupees(originalAmount)}`);
+  }
+  if (discount > 0) parts.push(`${formatRupees(discount)} discount`);
+
+  return parts.join(" · ");
+}
+
+/** Saves what a visit costs, or adds it when the visit has no charge. */
+export async function saveCharge(
+  target: { chargeId: string } | { appointmentId: string },
+  input: AddVisitChargeInput
+) {
+  const isNew = "appointmentId" in target;
+  const response = await fetch(
+    isNew
+      ? `/api/appointment/${encodeURIComponent(target.appointmentId)}/charge`
+      : `/api/charge/${encodeURIComponent(target.chargeId)}`,
+    {
+      method: isNew ? "POST" : "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }
+  );
+
+  if (!response.ok) {
+    throw new ApiError("Failed to save the charge", response.status);
+  }
+}
 
 export async function fetchAccount(
   patientId: string,

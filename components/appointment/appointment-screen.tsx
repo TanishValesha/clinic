@@ -15,6 +15,7 @@ import {
   PatientDetails,
 } from "@/components/appointment/patient-panel";
 import { RescheduleWindow } from "@/components/appointment/reschedule-window";
+import { VisitCharge } from "@/components/appointment/visit-charge";
 import { VisitNotes } from "@/components/appointment/visit-notes";
 import { VisitTreatments } from "@/components/appointment/visit-treatments";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
@@ -111,6 +112,9 @@ function Visit({
               appointment={appointment}
               onChange={(treatments) => onChange({ treatments })}
             />
+            {appointment.status === "COMPLETED" && (
+              <VisitCharge appointment={appointment} />
+            )}
             <VisitNotes
               appointment={appointment}
               onSaved={(additionalNotes) => onChange({ additionalNotes })}

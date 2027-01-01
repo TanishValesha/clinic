@@ -43,6 +43,20 @@ export const charges = pgTable(
       .notNull()
       .default("0"),
 
+    // What the amount was before it was changed by hand, or 0 when the visit
+    // had no charge and it was added by hand. Empty when it is unchanged.
+    originalAmount: numeric("original_amount", {
+      precision: 12,
+      scale: 2,
+    }),
+
+    // When the amount or the discount was last changed by hand, and why
+    adjustedAt: timestamp("adjusted_at", {
+      withTimezone: true,
+    }),
+
+    adjustmentReason: text("adjustment_reason"),
+
     // The day of the visit. The age of a due is counted from here.
     chargeDate: date("charge_date", {
       mode: "string",
@@ -61,6 +75,7 @@ export const charges = pgTable(
   (table) => [
     index("charges_patient_id_index").on(table.patientId),
     check("charges_amount_positive", sql`${table.amount} > 0`),
+    check("charges_original_not_negative", sql`${table.originalAmount} >= 0`),
     check(
       "charges_discount_within_amount",
       sql`${table.discount} >= 0 AND ${table.discount} <= ${table.amount}`

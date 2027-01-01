@@ -60,6 +60,7 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 ## 4. Home (`/`), pictures 01
 
 - Greeting that follows the time of day, today's date, **Add patient** and **Book appointment**.
+- When the appointments can't be loaded: "Appointments couldn’t be loaded" with **Try again**. Never show made-up data.
 - **Today's timeline:** one box per appointment in time order, showing its time. Violet = completed, amber = waiting, stripes = coming up, grey = did not come. Clicking a box opens the appointment. One row on desktop, rows of six on phones. Leave out cancelled appointments.
 - **Four numbers** under it: Completed, Waiting now, Coming up, Did not come. Their small colour squares double as the key to the timeline.
 - **Waiting now** (status Arrived), longest wait first, on a tinted block: minutes waited, name, treatments, health alert, **Complete visit**. 30 minutes or more uses `wait-late`.
@@ -74,7 +75,7 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 
 - The date is the title, followed by a **Today** badge. On any other day the badge is replaced by **Back to today** (on phones, a floating button above the bottom menu).
 - **Day dial:** the selected day is large and navy in the centre, and the days on each side get smaller. 6 days each side on desktop, 3 on phones. Click a day to select it. Arrows move one day on desktop and one week on phones. Phones also swipe. Days with no bookings have stripes. Today is always labelled.
-- Appointments in time order: time, patient, treatments, status. The whole row opens the appointment.
+- Appointments with the latest time at the top (the pictures show the earliest first): time, patient, treatments, status. The whole row opens the appointment.
 - Show all appointments for the day. The "Showing 6 of 11" footer is only there because the sample data was incomplete.
 - There is one doctor, so there are no doctor names, tabs or filters anywhere.
 
@@ -105,7 +106,9 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 - **Health alerts:** allergies, conditions and current medicines. With nothing recorded, show "Nothing recorded yet. Check with the patient before treatment." Never write "None", because nothing recorded does not mean there are no allergies. On phones this comes before treatments.
 - Treatments (add, remove, total), editable notes, patient details and past visits.
 - Both the doctor and the receptionist can see everything here.
-- No payment, prescriptions or photos.
+- **Charge** (completed visits only, no picture): what the treatments came to, the discount, paid and still due. **Change or discount** opens a small window with Charge, Discount and an optional Reason. What is already paid can't be taken off.
+- A charge that was changed has the tag "Changed by hand" and "Was ₹7,000 from the treatments", with the date and reason of the last change. One that was added to a visit without a charge has "Entered by hand". Setting the original amount again, without a discount, removes the label. The breakdown on the Dues page says it too.
+- No prescriptions or photos. Payments are recorded from Patients, Dues and the profile.
 
 ## 8. Patients (`/patients`), pictures 02
 
@@ -190,7 +193,7 @@ Each row:
 | Collect | Opens Record payment (section 11) for that patient |
 | Rest of the row | Opens the patient's profile. Back returns to Dues |
 
-- **Breakdown:** opens a list of visits below the row. Each visit has its date, treatments, "Paid", "Part paid" or "Not paid", and what is still due. Part paid ones also say "₹2,000 of ₹7,500 paid". Unpaid visits come first, oldest first, then the latest 3 paid ones with "Show 4 more paid visits". Nothing else goes in it. The pictures don't show it.
+- **Breakdown:** opens a list of visits below the row. Each visit has its date, treatments, "Paid", "Part paid" or "Not paid", and what is still due. Part paid ones also say "₹2,000 of ₹7,500 paid". Unpaid visits come first, oldest first, then the latest 3 paid ones with "Show 4 more paid visits". A charge that was changed by hand and a discount are mentioned. Nothing else goes in it. The pictures don't show it.
 - **Phone:** a **Payments** button at the top right opens the Payments page (picture 10h), with the total on its own line below. Name and amount on the first line, "View breakdown" below, then WhatsApp and Collect side by side, 44px high. The three sort options share one row.
 - **Pages:** 20 patients each, "Showing 1–20 of 21", Previous and Next. Sort and split into pages on the server.
 - **After a payment:** update the row, the total and the Dues count in the menu. A fully paid patient leaves the list. If the last patient on a page leaves, show the previous page.

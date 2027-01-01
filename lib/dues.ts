@@ -1,10 +1,7 @@
-import { shortDate } from "@/lib/days";
 import { ApiError } from "@/lib/patients";
+import type { Charge } from "@/lib/payments";
 
 export const DUES_PER_PAGE = 20;
-
-/** Older dues than this are marked. */
-const LATE_AFTER_DAYS = 30;
 
 export type DuesSort = "amount" | "oldest" | "name";
 
@@ -17,9 +14,6 @@ export interface Due {
   whatsappOptOut: boolean;
   balanceDue: number;
   unpaidVisits: number;
-  /** YYYY-MM-DD */
-  oldestDate: string;
-  oldestDays: number;
 }
 
 export interface DuesPage {
@@ -57,14 +51,13 @@ export async function fetchDues(
 export const fetchDuesCount = async (): Promise<number> =>
   (await load({ limit: "1" })).summary.patients;
 
-/** "2 visits · oldest 24 Sep 2026" */
-export const describeUnpaid = ({ unpaidVisits, oldestDate }: Due) =>
-  `${unpaidVisits} ${unpaidVisits === 1 ? "visit" : "visits"} · oldest ${shortDate(oldestDate)}`;
-
-/** "today", "1 day" or "18 days" */
-export function describeAge(days: number) {
-  if (days <= 0) return "today";
-  return days === 1 ? "1 day" : `${days} days`;
+/**
+ * The unpaid visits in the order they are paid, and the paid ones with the
+ * latest first. Visits that cost nothing are left out.
+ */
+export function visitsToShow(charges: Charge[]) {
+  return {
+    unpaid: charges.filter(({ due }) => due > 0),
+    paid: charges.filter(({ due, paid }) => due === 0 && paid > 0).reverse(),
+  };
 }
-
-export const isLate = (days: number) => days > LATE_AFTER_DAYS;

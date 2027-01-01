@@ -30,7 +30,7 @@ All names, phone numbers, health details and statistics in the pictures are samp
 
 **Desktop:** one white page that fills the window, without a coloured border around it. The pictures still show the old lavender border.
 1. Top bar: logo, clinic name, notifications, settings.
-2. Menu row: Home, Schedule, Patients, Billing, Dues, Reports, Growth, More. The current page is a lavender pill. The main action button is on the right.
+2. Menu row: Home, Schedule, Patients, Dues, Reports, More. The pictures also show Billing and Growth, which were removed. The current page is a lavender pill. The main action button is on the right.
 3. Page title area on `muted`, then the white content. On Home, Schedule and Patients, the section's menu icon stands before the title (desktop only).
 
 **Phone (below 768px):** no top menu. A fixed bottom menu has Home, Schedule, Patients, Dues, More. The page title and main action are at the top.
@@ -184,13 +184,14 @@ Each row:
 | Part | Rule |
 |---|---|
 | Name | Initials and full name. Long names wrap, never cut off. Archived patients who still owe money get a small "Archived" tag |
-| Visits | "2 visits · oldest 24 Sep 2026 · 96 days". Count unpaid visits only. Days are counted from the oldest unpaid visit: "today", "1 day", "18 days". More than 30 days is red and medium weight |
+| Breakdown | "View breakdown" with a solid arrow, "Hide breakdown" when open. The pictures show the number of visits and days here instead |
 | Amount | Total still unpaid, with Indian commas. Must fit ₹12,34,567 |
 | WhatsApp | The same button as on the profile, also "WhatsApp off" for patients who opted out. Pressing it only says that it isn't available yet, until reminders and notifications are built. The pictures call it Remind |
 | Collect | Opens Record payment (section 11) for that patient |
 | Rest of the row | Opens the patient's profile. Back returns to Dues |
 
-- **Phone:** name and amount on the first line, visits below, then WhatsApp and Collect side by side, 44px high. The three sort options share one row.
+- **Breakdown:** opens a list of visits below the row. Each visit has its date, treatments, "Paid", "Part paid" or "Not paid", and what is still due. Part paid ones also say "₹2,000 of ₹7,500 paid". Unpaid visits come first, oldest first, then the latest 3 paid ones with "Show 4 more paid visits". Nothing else goes in it. The pictures don't show it.
+- **Phone:** name and amount on the first line, "View breakdown" below, then WhatsApp and Collect side by side, 44px high. The three sort options share one row.
 - **Pages:** 20 patients each, "Showing 1–20 of 21", Previous and Next. Sort and split into pages on the server.
 - **After a payment:** update the row, the total and the Dues count in the menu. A fully paid patient leaves the list. If the last patient on a page leaves, show the previous page.
 - **Nobody owes anything:** "No pending dues". Hide the total, sort and Dues count.
@@ -252,8 +253,8 @@ interface Appointment {
 
 ## 15. Not decided yet: ask, do not invent
 
-- Billing, invoices, receipts, payment history, and editing or undoing a saved payment
+- Invoices, receipts, payment history, and editing or undoing a saved payment
 - Editing a patient (use the Add patient form with the values filled in, unless the owner says otherwise)
-- Reports, Growth, Settings, More, Import, and reminders and notifications, with the wording of each message
+- Reports, Settings, More, Import, and reminders and notifications, with the wording of each message
 - Full treatment list with prices
 - Whether treatments lock after a visit is completed

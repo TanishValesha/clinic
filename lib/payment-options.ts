@@ -1,6 +1,6 @@
 import { todayInIndia } from "@/lib/days";
 import { visitDate } from "@/lib/patient-visits";
-import type { Charge } from "@/lib/payments";
+import { type Charge, chargeName } from "@/lib/payments";
 
 export interface VisitOption {
   /** The charge, or empty for all visits. */
@@ -21,10 +21,7 @@ export function visitOptions(
     .map((charge) => ({
       id: charge.id,
       title: visitDate(charge.chargeDate, today),
-      detail:
-        charge.treatments.join(", ") ||
-        charge.note ||
-        (charge.appointmentId ? "Treatment not recorded" : "Old due"),
+      detail: chargeName(charge),
       due: charge.due,
     }));
 

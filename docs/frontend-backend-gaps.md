@@ -99,7 +99,7 @@ is neither a visit nor the next visit.
 
 ## Not designed or not built
 
-These controls show "isn't available yet": Billing, Reports, Growth, More,
+These controls show "isn't available yet": Reports, More,
 Notifications, Settings, Import, and WhatsApp on the Dues page. Search the code for
 `notAvailable(`.
 

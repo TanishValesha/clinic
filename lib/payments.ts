@@ -7,6 +7,8 @@ export interface Charge {
   appointmentId: string | null;
   /** YYYY-MM-DD */
   chargeDate: string;
+  /** Rupees received so far. */
+  paid: number;
   /** Rupees still to pay. */
   due: number;
   note: string | null;
@@ -18,6 +20,12 @@ export interface PatientAccount {
   /** Oldest first, with the ones that are paid. */
   charges: Charge[];
 }
+
+/** The treatments, or what else the money is for. */
+export const chargeName = ({ treatments, note, appointmentId }: Charge) =>
+  treatments.join(", ") ||
+  note ||
+  (appointmentId ? "Treatment not recorded" : "Old due");
 
 export async function fetchAccount(
   patientId: string,

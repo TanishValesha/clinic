@@ -5,8 +5,6 @@ import {
   LayoutGrid,
   type LucideIcon,
   Menu,
-  ReceiptText,
-  TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -44,10 +42,8 @@ const desktopItems: NavItem[] = [
   home,
   schedule,
   patients,
-  { label: "Billing", icon: ReceiptText },
   dues,
   { label: "Reports", icon: ChartColumn },
-  { label: "Growth", icon: TrendingUp },
   { label: "More", icon: LayoutGrid },
 ];
 

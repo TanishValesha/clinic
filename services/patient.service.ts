@@ -8,11 +8,12 @@ import {
   count,
   max,
   arrayContains,
+  gt,
 } from "drizzle-orm";
 
 import { db } from "@/db";
 import { appointments, patients } from "@/db/schema";
-import { balanceQuery } from "@/services/account.service";
+import { balanceQuery } from "@/services/balance.service";
 import { CreatePatientInput, UpdatePatientInput } from "@/lib/validations/patient.schema";
 
 interface GetPatientsParams {
@@ -25,6 +26,8 @@ interface GetPatientsParams {
   sortBy?: "name" | "createdAt" | "updatedAt";
   order?: "asc" | "desc";
   includeArchived?: boolean;
+  /** Only patients who owe money. */
+  hasDues?: boolean;
 }
 
 export async function createPatient(data: CreatePatientInput) {
@@ -47,6 +50,7 @@ export async function getPatients(params: GetPatientsParams) {
     sortBy = "createdAt",
     order = "desc",
     includeArchived = false,
+    hasDues = false,
   } = params;
 
   const conditions = [];
@@ -82,6 +86,12 @@ export async function getPatients(params: GetPatientsParams) {
     );
   }
 
+  const { charged, paid, balanceDue } = balanceQuery();
+
+  if (hasDues) {
+    conditions.push(gt(balanceDue, 0));
+  }
+
   const whereCondition = conditions.length
     ? and(...conditions)
     : undefined;
@@ -109,8 +119,6 @@ export async function getPatients(params: GetPatientsParams) {
     .where(eq(appointments.status, "COMPLETED"))
     .groupBy(appointments.patientId)
     .as("last_visits");
-
-  const { charged, paid, balanceDue } = balanceQuery();
 
   const [data, totalResult] = await Promise.all([
     db
@@ -143,6 +151,8 @@ export async function getPatients(params: GetPatientsParams) {
     db
       .select({ total: count() })
       .from(patients)
+      .leftJoin(charged, eq(charged.patientId, patients.id))
+      .leftJoin(paid, eq(paid.patientId, patients.id))
       .where(whereCondition),
   ]);
 

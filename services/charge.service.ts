@@ -1,14 +1,10 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { charges, patients, payments, type Charge } from "@/db/schema";
-import {
-  allocatePayments,
-  toPaise,
-  toRupees,
-} from "@/lib/allocate-payments";
+import { charges, patients, type Charge } from "@/db/schema";
+import { toPaise, toRupees } from "@/lib/allocate-payments";
 import type { CreateChargeInput } from "@/lib/validations/charge.schema";
-import { oldestFirst } from "@/services/account.service";
+import { loadBalances } from "@/services/balance.service";
 
 const toCharge = ({ id, patientId, chargeDate, note, ...charge }: Charge) => ({
   id,
@@ -91,25 +87,8 @@ export async function updateDiscount(id: string, discount: number) {
       .where(eq(patients.id, charge.patientId))
       .for("update");
 
-    const chargeList = await tx
-      .select()
-      .from(charges)
-      .where(eq(charges.patientId, charge.patientId))
-      .orderBy(...oldestFirst);
-
-    const paymentList = await tx
-      .select({ chargeId: payments.chargeId, amount: payments.amount })
-      .from(payments)
-      .where(
-        and(
-          eq(payments.patientId, charge.patientId),
-          isNull(payments.cancelledAt)
-        )
-      );
-
-    const current = allocatePayments(chargeList, paymentList).charges.find(
-      (other) => other.id === id
-    )!;
+    const balances = await loadBalances(tx, charge.patientId);
+    const current = balances.charges.find((other) => other.id === id)!;
 
     // Only what hasn't been paid can be given as a discount
     const highest = toPaise(current.amount) - toPaise(current.paid);

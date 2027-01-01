@@ -45,11 +45,11 @@ input::placeholder,textarea::placeholder{color:#66646f}
 
 <sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><main style="flex: 1; min-height: 0; overflow-y: auto">
 <sc-for list="{{ rows }}" as="p" hint-placeholder-count="7">
-<button type="button" data-row="{{ p.name }}" onClick="{{ p.open }}" style="width: 100%; border: 0; background: #ffffff; color: #1c1b22; text-align: left; display: flex; align-items: center; gap: 12px; height: 70px; box-sizing: border-box; padding: 0 16px; border-bottom: 1px solid #f0eff4">
-<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #e9e5f9; color: #5641ae; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ p.initials }}</span>
-<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ p.name }}</span><span style="font-size: 13px; line-height: 18px; color: #66646f; font-variant-numeric: tabular-nums">{{ p.phone }}</span></span>
-<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><sc-if value="{{ p.owes }}" hint-placeholder-val="{{ true }}"><span style="font-weight: 500">{{ p.dueText }} due</span></sc-if><span style="font-size: 13px; line-height: 18px; color: #66646f">{{ p.visit }}</span></span>
-</button>
+<div style="position: relative; display: flex; align-items: center; gap: 12px; height: 78px; box-sizing: border-box; padding: 0 16px; border-bottom: 1px solid #f0eff4"><button type="button" data-row="{{ p.name }}" aria-label="{{ p.openLabel }}" onClick="{{ p.open }}" style="position: absolute; inset: 0; padding: 0; border: 0; background: transparent"></button>
+<span aria-hidden="true" style="pointer-events: none; width: 40px; height: 40px; border-radius: 12px; background: #e9e5f9; color: #5641ae; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ p.initials }}</span>
+<span style="pointer-events: none; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 500">{{ p.name }}</span><span style="font-size: 13px; line-height: 18px; color: #66646f; font-variant-numeric: tabular-nums">{{ p.phone }}</span><span style="font-size: 13px; line-height: 16px; color: #66646f">{{ p.visit }}</span></span>
+<sc-if value="{{ p.owes }}" hint-placeholder-val="{{ true }}"><button type="button" data-pay="{{ p.name }}" aria-label="{{ p.collectLabel }}" onClick="{{ p.collect }}" style="position: relative; height: 44px; padding: 0 12px; border: 1px solid #cfc6f5; border-radius: 10px; background: #ffffff; color: #5641ae; font-size: 14px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums">Collect {{ p.dueText }}</button></sc-if>
+</div>
 </sc-for>
 <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
 <div style="padding: 72px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px">
@@ -63,20 +63,24 @@ input::placeholder,textarea::placeholder{color:#66646f}
 <a href="HomeMobile.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg><span>Home</span></a>
 <a href="ScheduleDialMobile.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>Schedule</span></a>
 <a href="#" aria-current="page" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5641ae; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></svg><span>Patients</span></a>
-<a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Dues 21</span></a>
+<a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Dues {{ dueCount }}</span></a>
 <a href="#" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55535f"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></a>
 </nav>
 <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; z-index: 20; left: 50%; bottom: 88px; transform: translateX(-50%); padding: 12px 18px; border-radius: 12px; background: #1e1a46; color: #ffffff; white-space: nowrap">{{ toast }}</div></sc-if>
 <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: 72px 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="AddPatient" sheet="{{ true }}" on-close="{{ closeAdd }}" on-save="{{ saveAdd }}" focus-first="{{ clicked }}" max-h="772px" hint-size="390px,772px"></dc-import></div></div>
 </sc-if>
-<sc-if value="{{ booking }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: 72px 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="BookAppointment" sheet="{{ true }}" max-h="772px" day="{{ bookDay }}" patient="{{ openName }}" phone="{{ openPhone }}" taken="{{ taken }}" on-close="{{ closeBook }}" on-save="{{ saveBook }}" focus-first="{{ clicked }}" hint-size="390px,772px"></dc-import></div></div></sc-if><sc-if value="{{ moving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: auto 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="BookAppointment" sheet="{{ true }}" max-h="772px" mode="move" patient="{{ openName }}" phone="{{ openPhone }}" at="{{ moveAt }}" day="{{ moveOff }}" taken="{{ taken }}" on-close="{{ stopMove }}" on-save="{{ saveMove }}" focus-first="{{ moving }}" hint-size="390px,300px"></dc-import></div></div></sc-if></div>
+<sc-if value="{{ booking }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: 72px 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="BookAppointment" sheet="{{ true }}" max-h="772px" day="{{ bookDay }}" patient="{{ openName }}" phone="{{ openPhone }}" taken="{{ taken }}" on-close="{{ closeBook }}" on-save="{{ saveBook }}" focus-first="{{ clicked }}" hint-size="390px,772px"></dc-import></div></div></sc-if><sc-if value="{{ moving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: auto 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="BookAppointment" sheet="{{ true }}" max-h="772px" mode="move" patient="{{ openName }}" phone="{{ openPhone }}" at="{{ moveAt }}" day="{{ moveOff }}" taken="{{ taken }}" on-close="{{ stopMove }}" on-save="{{ saveMove }}" focus-first="{{ moving }}" hint-size="390px,300px"></dc-import></div></div></sc-if><sc-if value="{{ paying }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="sheet" style="position: absolute; inset: auto 0 0 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(30,26,70,.22)"><dc-import name="Payment" sheet="{{ true }}" max-h="772px" who="{{ payName }}" bills="{{ payBills }}" start-mode="{{ payMode }}" start-cash="{{ payCash }}" focus-first="{{ clicked }}" on-close="{{ closePay }}" on-save="{{ savePay }}" hint-size="390px,772px"></dc-import></div></div></sc-if>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":null},"startOpen":{"editor":null},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":null},"pay":{"editor":null},"payMode":{"editor":null},"payCash":{"editor":null},"startOpen":{"editor":null},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'all', query: '', adding: null, clicked: false, added: [], toast: '', openName: this.props.open || null, booking: false, moving: false, plans: { 'Simran Nair': [{ off: 2, min: 1050, what: 'Dermatology Consultation' }] } };
+    this.state = { tab: 'all', query: '', adding: null, clicked: false, added: [], toast: '', openName: this.props.open || null, payName: this.props.pay || null, payMode: this.props.payMode, payCash: this.props.payCash, bills: {
+      'Pallavi Gupta': [['6 November', 'Laser Hair Reduction', 7500], ['4 December', 'Tattoo Removal Session', 9000], ['28 December', 'Laser Hair Reduction', 8680]],
+      'Abhishek Iyer': [['Today', 'Tattoo Removal Session', 14160]], 'Megha Shukla': [['Today', 'Eyebrow Microblading', 16570]], 'Tanvi Pandey': [['28 December', 'Treatment not recorded', 3900]]
+    }, booking: false, moving: false, plans: { 'Simran Nair': [{ off: 2, min: 1050, what: 'Dermatology Consultation' }] } };
     this.addRef = (el) => { this.addBtn = el; };
   }
   componentWillUnmount() { clearTimeout(this.timer); }
@@ -92,6 +96,18 @@ class Component extends DCLogic {
   plan(name, list, note) {
     this.setState((st) => ({ plans: { ...st.plans, [name]: list(st.plans[name] || []) }, booking: false, moving: false }));
     this.say(note);
+  }
+  owed(name) { return (this.state.bills[name] || []).reduce((t, b) => t + b[2], 0); }
+  closePay() {
+    const name = this.state.payName;
+    this.setState({ payName: null }, () => { const root = this.addBtn && this.addBtn.getRootNode(), el = root && (root.querySelector('[data-pay="' + name + '"]') || root.querySelector('[data-row="' + name + '"]')); if (el) el.focus(); });
+  }
+  savePay(b) {
+    const name = this.state.payName;
+    let rest = b.amount;
+    const list = this.state.bills[name].map(([d, w, n], i) => { const cut = b.visit < 0 || b.visit === i ? Math.min(rest, n) : 0; rest -= cut; return [d, w, n - cut]; }).filter((x) => x[2] > 0);
+    this.setState((st) => ({ bills: { ...st.bills, [name]: list } }), () => this.closePay());
+    this.say('₹' + b.amount.toLocaleString('en-IN') + ' received from ' + name);
   }
   about(name) {
     const p = this.state.added.find((a) => a.name === name);
@@ -115,31 +131,33 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const q = s.query.trim().toLowerCase();
-    const total = 52 + s.added.length;
+    const total = 52 + s.added.length, cleared = 21 - Object.values(s.bills).filter((l) => !l.length).length;
     const rows = [
       ...s.added.map((p) => [p.name, p.phone.slice(0, 5) + ' ' + p.phone.slice(5), 'New', 0, p.optOut, p.locality]),
       ['Ritu Dewangan', '96550 44651', 'Today', 0],
       ['Preeti Rao', '92476 32749', 'Today', 0],
-      ['Abhishek Iyer', '95661 36863', 'Today', 14160],
+      ['Abhishek Iyer', '95661 36863', 'Today', this.owed('Abhishek Iyer')],
       ['Swati Iyer', '92248 16828', 'Today', 0],
-      ['Megha Shukla', '92196 71710', 'Today', 16570],
-      ['Tanvi Pandey', '91037 56571', 'Yesterday', 3900],
-      ['Pallavi Gupta', '96089 07258', 'Yesterday', 25180],
+      ['Megha Shukla', '92196 71710', 'Today', this.owed('Megha Shukla')],
+      ['Tanvi Pandey', '91037 56571', 'Yesterday', this.owed('Tanvi Pandey')],
+      ['Pallavi Gupta', '96089 07258', 'Yesterday', this.owed('Pallavi Gupta')],
       ...(s.query.trim() ? [['Simran Nair', '99386 94754', 'Today', 0, false, 'Civil Lines']] : [])
     ].map(([name, phone, visit, due, optOut, locality]) => ({
       name, phone, visit, optOut, locality: locality || '', owes: due > 0,
       initials: name.split(' ').map((w) => w[0]).join(''),
       dueText: '₹' + due.toLocaleString('en-IN'),
+      collectLabel: 'Collect dues from ' + name, openLabel: 'Open ' + name, collect: () => this.setState({ payName: name, payMode: undefined, payCash: undefined, clicked: true, toast: '' }),
       open: () => this.setState({ openName: name, clicked: true, toast: '' })
     })).filter((p) => (s.tab !== 'out' || p.optOut) && (s.tab !== 'dues' || p.owes) &&
       (!q || p.name.toLowerCase().includes(q) || (/^\d+$/.test(q.replace(/\s/g, '')) && p.phone.replace(' ', '').includes(q.replace(/\s/g, ''))) || p.locality.toLowerCase().includes(q)));
-    const tabs = [['all', 'All ' + total], ['dues', 'Pending dues 21'], ['out', 'Opted out']].map(([id, label]) => {
+    const tabs = [['all', 'All ' + total], ['dues', 'Pending dues ' + cleared], ['out', 'Opted out']].map(([id, label]) => {
       const on = s.tab === id;
       return { label, on, bg: on ? '#e9e6f6' : 'transparent', fg: on ? '#5641ae' : '#55535f',
         shadow: 'none', pick: () => this.setState({ tab: id }) };
     });
     return {
       adding: s.adding ?? !!this.props.startOpen, clicked: s.clicked, toast: s.toast, addRef: this.addRef,
+      paying: !!s.payName, payName: s.payName || '', payBills: s.bills[s.payName] || [], payMode: s.payMode, payCash: s.payCash, closePay: () => this.closePay(), savePay: (b) => this.savePay(b), dueCount: cleared,
       listing: !s.openName, detail: !!s.openName, openName: s.openName || '', openPlans: s.plans[s.openName] || [], openInfo: this.about(s.openName), openPhone: this.about(s.openName).phone || '',
       closePatient: () => this.leave(), say: (t) => this.say(t), mainText: s.openName ? 'Book appointment' : 'Add patient', mainAct: () => (s.openName ? this.setState({ booking: true, clicked: true, toast: '' }) : this.setState({ adding: true, clicked: true, toast: '' })),
       bookVisit: () => this.setState({ booking: true, clicked: true, toast: '' }), moveVisit: () => this.setState({ moving: true, clicked: true, toast: '' }),

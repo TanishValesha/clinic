@@ -83,10 +83,12 @@ export function PatientTable({
   patients,
   sort,
   onSort,
+  onCollect,
 }: {
   patients: PatientRow[];
   sort: PatientQuery["sort"];
   onSort: (by: PatientSort) => void;
+  onCollect: (patient: PatientRow) => void;
 }) {
   return (
     <Table className="min-w-[700px] table-fixed text-[15px] tabular-nums">
@@ -171,7 +173,7 @@ export function PatientTable({
                     variant="outline"
                     size="sm"
                     aria-label={`Collect dues from ${patient.name}`}
-                    onClick={() => notAvailable("Collecting dues")}
+                    onClick={() => onCollect(patient)}
                     className="relative z-1 font-medium text-brand hover:text-brand"
                   >
                     Collect
@@ -198,38 +200,51 @@ export function PatientTable({
   );
 }
 
-export function PatientPhoneList({ patients }: { patients: PatientRow[] }) {
+export function PatientPhoneList({
+  patients,
+  onCollect,
+}: {
+  patients: PatientRow[];
+  onCollect: (patient: PatientRow) => void;
+}) {
   return (
     <ul>
       {patients.map((patient) => (
-        <li key={patient.id} className="border-b border-row-border">
-          <Link
-            href={profileHref(patient)}
-            className="flex h-[69px] w-full items-center gap-3 px-4 text-left focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/45"
-          >
-            <PatientAvatar
-              name={patient.name}
-              className="size-10 rounded-[12px] text-[13px] text-accent-foreground"
-            />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate font-medium">{patient.name}</span>
-              <span className="text-[13px] leading-[18px] text-muted-foreground tabular-nums">
-                {formatPhone(patient.phone)}
+        <li
+          key={patient.id}
+          className="relative flex min-h-[78px] items-center gap-3 border-b border-row-border px-4 py-2"
+        >
+          <PatientAvatar
+            name={patient.name}
+            className="size-10 rounded-[12px] text-[13px] text-accent-foreground"
+          />
+          <span className="flex min-w-0 flex-1 flex-col gap-px">
+            {/* Covers the whole row, except for the button */}
+            <Link
+              href={profileHref(patient)}
+              className="truncate font-medium outline-hidden after:absolute after:inset-0 focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ring/45"
+            >
+              {patient.name}
+            </Link>
+            <span className="text-[13px] leading-[18px] text-muted-foreground tabular-nums">
+              {formatPhone(patient.phone)}
+            </span>
+            {patient.lastVisit !== undefined && (
+              <span className="text-[13px] leading-4 text-muted-foreground">
+                <LastVisit patient={patient} />
               </span>
-            </span>
-            <span className="flex flex-col items-end gap-0.5 tabular-nums">
-              {!!patient.balanceDue && (
-                <span className="font-medium">
-                  {formatRupees(patient.balanceDue)} due
-                </span>
-              )}
-              {patient.lastVisit !== undefined && (
-                <span className="text-[13px] leading-[18px] text-muted-foreground">
-                  <LastVisit patient={patient} />
-                </span>
-              )}
-            </span>
-          </Link>
+            )}
+          </span>
+          {!!patient.balanceDue && (
+            <Button
+              variant="outline"
+              aria-label={`Collect ${formatRupees(patient.balanceDue)} from ${patient.name}`}
+              onClick={() => onCollect(patient)}
+              className="relative z-1 h-11 border-timeline-completed px-3 text-sm font-medium text-brand tabular-nums hover:text-brand"
+            >
+              Collect {formatRupees(patient.balanceDue)}
+            </Button>
+          )}
         </li>
       ))}
     </ul>

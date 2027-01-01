@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { todayInIndia } from "@/lib/days";
+import { formatRupees } from "@/lib/patients";
 import {
   createPaymentSchema,
   getPaymentsQuerySchema,
 } from "@/lib/validations/payment.schema";
-import { createPayment, getPaymentsOfDay } from "@/services/payment.service";
+import {
+  createPayment,
+  getPaymentsOfDay,
+  PaymentTooHighError,
+} from "@/services/payment.service";
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,6 +41,18 @@ export async function POST(req: NextRequest) {
       { status: created ? 201 : 200 }
     );
   } catch (error) {
+    if (error instanceof PaymentTooHighError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: error.pending
+            ? `Only ${formatRupees(error.pending)} is pending`
+            : "Nothing is pending",
+        },
+        { status: 409 }
+      );
+    }
+
     const message = error instanceof Error ? error.message : "";
 
     if (message === "PATIENT_NOT_FOUND") {

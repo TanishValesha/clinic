@@ -61,6 +61,12 @@ Build the Home page from section 4 of design/DESIGN.md using real data from the 
 Build the patient profile from section 10 of design/DESIGN.md, including the visit path as a reusable component. Match the 07 images on desktop and phone, and handle patients with no visits and one visit. Link it from the Patients list and from View profile on the appointment page. Write tests for the usual gap, the suggested date and the "In 2 days" wording. Then compare screenshots and fix the differences.
 ```
 
+## Prompt 8: Record payment
+
+```
+Build the Record payment window from section 11 of design/DESIGN.md. Match the 08 images on desktop and phone. Show me a short plan first, including any database changes. Write tests for paying the oldest visit first, the Cash + UPI split, paying too much and double saving. Then compare screenshots and fix the differences.
+```
+
 ## If something looks wrong
 
 Point at the picture and name the difference, for example:

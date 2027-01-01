@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 import { type ComponentType, Suspense } from "react";
 
 import { sectionIcons } from "@/components/layout/page-icon";
+import { useDuesCount } from "@/hooks/use-dues-count";
 import { notAvailable } from "@/lib/not-available";
 import { cn } from "@/lib/utils";
 
@@ -111,6 +112,8 @@ interface ItemsProps {
 }
 
 function DesktopItems({ pathname }: ItemsProps) {
+  const duesCount = useDuesCount();
+
   return (
     <nav aria-label="Main" className="flex min-w-0 gap-1 overflow-x-auto">
       {desktopItems.map((item) => {
@@ -131,6 +134,11 @@ function DesktopItems({ pathname }: ItemsProps) {
           >
             <item.icon aria-hidden="true" className="size-4" />
             {item.label}
+            {item === dues && !!duesCount && (
+              <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 text-brand-foreground tabular-nums">
+                {duesCount}
+              </span>
+            )}
           </NavEntry>
         );
       })}
@@ -139,6 +147,8 @@ function DesktopItems({ pathname }: ItemsProps) {
 }
 
 function PhoneItems({ pathname }: ItemsProps) {
+  const duesCount = useDuesCount();
+
   return (
     <nav
       aria-label="Main"
@@ -163,7 +173,9 @@ function PhoneItems({ pathname }: ItemsProps) {
               className="size-5"
               strokeWidth={current ? 2.4 : 2}
             />
-            {item.label}
+            {item === dues && duesCount
+              ? `${item.label} ${duesCount}`
+              : item.label}
           </NavEntry>
         );
       })}

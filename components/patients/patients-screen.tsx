@@ -12,10 +12,12 @@ import {
   PatientPhoneList,
   PatientTable,
 } from "@/components/patients/patient-list";
+import { RecordPaymentWindow } from "@/components/payments/record-payment-window";
 import { usePatients } from "@/components/patients/use-patients";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDuesCount } from "@/hooks/use-dues-count";
 import { notAvailable } from "@/lib/not-available";
 import {
   PATIENTS_PER_PAGE,
@@ -78,6 +80,10 @@ export function PatientsScreen() {
   const [query, setQuery] = useState(firstPage);
   const [searchText, setSearchText] = useState("");
   const [adding, setAdding] = useState(false);
+  // Kept after closing, so that the window can close with its animation
+  const [payer, setPayer] = useState<{ patient: PatientRow; opening: number }>();
+  const [paying, setPaying] = useState(false);
+  const duesCount = useDuesCount();
   const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const { patients, loading, failed, totalPatients, reload } =
@@ -119,12 +125,20 @@ export function PatientsScreen() {
     toast(`${patient.name} added`);
   }
 
+  function collect(patient: PatientRow) {
+    setPayer((last) => ({ patient, opening: (last?.opening ?? 0) + 1 }));
+    setPaying(true);
+  }
+
   const tabs: { id: PatientTab; label: string }[] = [
     {
       id: "all",
       label: totalPatients === null ? "All" : `All ${totalPatients}`,
     },
-    { id: "dues", label: "Pending dues" },
+    {
+      id: "dues",
+      label: duesCount === null ? "Pending dues" : `Pending dues ${duesCount}`,
+    },
     { id: "optedOut", label: "Opted out" },
   ];
 
@@ -145,8 +159,8 @@ export function PatientsScreen() {
   } else if (!patients) {
     list = <LoadingRows />;
   } else if (rows.length === 0 && !loading) {
-    if (query.tab === "dues") {
-      list = <Message title="Dues will show here once billing is set up" />;
+    if (query.tab === "dues" && !query.search) {
+      list = <Message title="No pending dues" />;
     } else if (query.search || query.tab !== "all") {
       list = (
         <Message
@@ -175,10 +189,11 @@ export function PatientsScreen() {
             patients={rows}
             sort={query.sort}
             onSort={changeSort}
+            onCollect={collect}
           />
         </div>
         <div className="md:hidden">
-          <PatientPhoneList patients={rows} />
+          <PatientPhoneList patients={rows} onCollect={collect} />
         </div>
       </div>
     );
@@ -314,6 +329,16 @@ export function PatientsScreen() {
         onClose={() => setAdding(false)}
         onAdded={handleAdded}
       />
+
+      {payer && (
+        <RecordPaymentWindow
+          key={payer.opening}
+          patient={payer.patient}
+          open={paying}
+          onClose={() => setPaying(false)}
+          onChanged={reload}
+        />
+      )}
     </>
   );
 }

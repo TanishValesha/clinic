@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 
 interface FormWindowProps {
   open: boolean;
+  /** Shown before the title, such as the patient's initials. */
+  leading?: React.ReactNode;
   title: string;
   description: React.ReactNode;
   /** Asks before closing when something has been filled in. */
@@ -30,15 +32,25 @@ interface FormWindowProps {
   busy: boolean;
   /** Field to focus when the window is opened with a mouse or keyboard. */
   firstFieldId: string;
-  /** Small is for a form of a few fields: narrower, and as high as needed. */
-  size?: "default" | "small";
+  /**
+   * Small is for a form of a few fields: narrower, and as high as needed.
+   * Narrow is for a form of one column.
+   */
+  size?: "default" | "small" | "narrow";
   onClose: () => void;
   children: (requestClose: () => void) => React.ReactNode;
 }
 
+const widths = {
+  default: "sm:max-w-[920px]",
+  small: "sm:max-w-[760px]",
+  narrow: "sm:max-w-[580px]",
+};
+
 /** A form in a dialog on desktop, and in a sheet from the bottom on phones. */
 export function FormWindow({
   open,
+  leading,
   title,
   description,
   hasChanges,
@@ -71,7 +83,13 @@ export function FormWindow({
 
   const content = (
     <>
-      <div className="flex shrink-0 items-center gap-3 border-b bg-muted px-4 py-3 md:px-7">
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-3 border-b bg-muted px-4 py-3",
+          size === "narrow" ? "md:px-6" : "md:px-7"
+        )}
+      >
+        {leading}
         <div className="min-w-0 flex-1">
           <Title className="text-[22px] leading-7 font-medium">{title}</Title>
           <Description className="text-sm leading-5">{description}</Description>
@@ -113,7 +131,7 @@ export function FormWindow({
             initialFocus={() => document.getElementById(firstFieldId)}
             className={cn(
               "flex max-h-[calc(var(--screen-height)-48px)] w-[calc(100%-48px)] flex-col gap-0 overflow-hidden rounded-[18px] p-0 text-[15px] leading-5 shadow-2xl shadow-primary/30 ring-0",
-              size === "small" ? "sm:max-w-[760px]" : "sm:max-w-[920px]"
+              widths[size]
             )}
           >
             {content}

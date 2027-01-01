@@ -1,9 +1,10 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
-import { charges, patients, payments, type Payment } from "@/db/schema";
+import { patients, payments, type Payment } from "@/db/schema";
 import { toPaise, toRupees } from "@/lib/allocate-payments";
 import type { CreatePaymentInput } from "@/lib/validations/payment.schema";
+import { loadBalances } from "@/services/balance.service";
 
 /** The rows of one save, such as Cash + UPI, as one payment. */
 function toPayment(rows: Payment[]) {
@@ -93,20 +94,24 @@ export async function createPayment(data: CreatePaymentInput) {
       return { payment: toPayment(saved), created: false };
     }
 
+    const balances = await loadBalances(tx, data.patientId);
+    let pending = balances.balanceDue;
+
     if (data.chargeId) {
-      const [charge] = await tx
-        .select({ id: charges.id })
-        .from(charges)
-        .where(
-          and(
-            eq(charges.id, data.chargeId),
-            eq(charges.patientId, data.patientId)
-          )
-        );
+      const charge = balances.charges.find(({ id }) => id === data.chargeId);
 
       if (!charge) {
         throw new Error("CHARGE_NOT_FOUND");
       }
+      pending = charge.due;
+    }
+
+    const received = rows.reduce(
+      (total, row) => total + toPaise(row.amount),
+      0
+    );
+    if (received > toPaise(pending)) {
+      throw new PaymentTooHighError(pending);
     }
 
     const added = await tx.insert(payments).values(rows).returning();
@@ -159,6 +164,12 @@ export async function getPaymentsOfDay(date: string) {
       })
     ),
   };
+}
+
+export class PaymentTooHighError extends Error {
+  constructor(readonly pending: number) {
+    super("PAYMENT_TOO_HIGH");
+  }
 }
 
 /** Cancels every part of a payment. It stays in the records. */

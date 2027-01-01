@@ -56,7 +56,7 @@ function normaliseSearch(search: string) {
 }
 
 async function requestPage(
-  { search, sort }: PatientQuery,
+  { tab, search, sort }: PatientQuery,
   page: number,
   limit: number,
   signal: AbortSignal
@@ -68,6 +68,8 @@ async function requestPage(
 
   const text = normaliseSearch(search);
   if (text) params.set("search", text);
+
+  if (tab === "dues") params.set("hasDues", "true");
 
   const sortBy = sort && sortParams[sort.by];
   if (sortBy) {
@@ -88,10 +90,7 @@ export async function fetchPatients(
   query: PatientQuery,
   signal: AbortSignal
 ): Promise<PatientPage> {
-  // There is no billing data yet, so there is nobody to list
-  if (query.tab === "dues") return { rows: [], total: 0 };
-
-  if (query.tab === "all") {
+  if (query.tab !== "optedOut") {
     return requestPage(query, query.page, PATIENTS_PER_PAGE, signal);
   }
 

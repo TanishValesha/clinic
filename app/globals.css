@@ -202,7 +202,7 @@
 
 /* iPhones zoom the page when a focused field has text under 16px, so fields stay at 16px */
 @media (width < 48rem) {
-  input,
+  input:not([data-large-text]),
   textarea {
     font-size: calc(16px / var(--app-scale)) !important;
   }

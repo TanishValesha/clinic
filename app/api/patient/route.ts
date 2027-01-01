@@ -113,6 +113,7 @@ export async function GET(request: NextRequest) {
       sortBy: sortByParam as "name" | "createdAt" | "updatedAt",
       order: orderParam as "asc" | "desc",
       includeArchived: params.get("includeArchived") === "true",
+      hasDues: params.get("hasDues") === "true",
     });
 
     return NextResponse.json({

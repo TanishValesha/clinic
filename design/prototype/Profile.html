@@ -102,7 +102,7 @@ class Component extends DCLogic {
       'Vikas Iyer': { phone: '91968 59284', gender: 'Male', age: '34 years', blood: 'B+', allergies: 'Penicillin', history: ['Asthma'], meds: 'Salbutamol inhaler', visits: [['2026-11-12', '5:30 PM', 'Dermatology Consultation', 'Completed', ''], ['2026-11-26', '6:00 PM', 'Chemical Peel', 'Completed', '']] },
       'Megha Shukla': { visits: one('Eyebrow Microblading', '3:00 PM') }, 'Swati Iyer': { visits: one('Acne Treatment Session', '3:45 PM') }, 'Abhishek Iyer': { visits: one('Tattoo Removal Session', '4:25 PM') },
       'Preeti Rao': { visits: one('Laser Hair Reduction', '5:00 PM') }, 'Ritu Dewangan': { visits: one('Melasma Treatment', '5:40 PM') },
-      'Tanvi Pandey': { visits: one('Treatment not recorded', '', '2026-12-28') }, 'Pallavi Gupta': { visits: one('Treatment not recorded', '', '2026-12-28') }
+      'Tanvi Pandey': { visits: one('Treatment not recorded', '', '2026-12-28') }, 'Pallavi Gupta': { visits: [['2026-11-06', '', 'Laser Hair Reduction', 'Completed', ''], ['2026-12-04', '', 'Tattoo Removal Session', 'Completed', ''], ['2026-12-28', '', 'Laser Hair Reduction', 'Completed', '']] }
     };
     this.state = { sel: null, filter: 'all', all: false, opt: null };
     this.rootRef = (el) => { this.rootEl = el; };

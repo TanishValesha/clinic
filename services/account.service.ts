@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -15,47 +15,8 @@ import {
 } from "@/lib/allocate-payments";
 import { daysBetween, todayInIndia } from "@/lib/days";
 import type { GetDuesQuery } from "@/lib/validations/dues.schema";
+import { balanceQuery, oldestFirst } from "@/services/balance.service";
 import { groupPayments } from "@/services/payment.service";
-
-/**
- * Every patient's balance, for a query on patients. Join `charged` and `paid`
- * with a left join to use `balanceDue`.
- */
-export function balanceQuery() {
-  const charged = db
-    .select({
-      patientId: charges.patientId,
-      total: sql`sum(${charges.amount} - ${charges.discount})`.as("charged"),
-    })
-    .from(charges)
-    .groupBy(charges.patientId)
-    .as("charged_totals");
-
-  const paid = db
-    .select({
-      patientId: payments.patientId,
-      total: sql`sum(${payments.amount})`.as("paid"),
-    })
-    .from(payments)
-    .where(isNull(payments.cancelledAt))
-    .groupBy(payments.patientId)
-    .as("paid_totals");
-
-  // Zero when the patient paid in advance
-  const balanceDue = sql`greatest(
-    coalesce(${charged.total}, 0) - coalesce(${paid.total}, 0),
-    0
-  )`.mapWith(Number);
-
-  return { charged, paid, balanceDue };
-}
-
-/** The order in which charges are cleared. */
-export const oldestFirst = [
-  asc(charges.chargeDate),
-  asc(charges.createdAt),
-  asc(charges.id),
-];
 
 /** What one patient owes and paid. Archived patients can still owe money. */
 export async function getPatientAccount(patientId: string) {

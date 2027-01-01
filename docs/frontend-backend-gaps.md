@@ -18,11 +18,18 @@ When the appointments can't be loaded, the page shows sample data from
 
 | Missing in the backend | What the page does for now | To connect it |
 |---|---|---|
-| Nothing for Collect: `POST /api/payment` is ready | Collect says it is not available yet | Build the Record payment window. `GET /api/patient/[id]/account` lists the visits to select from |
 | Sort by last visit and by balance | Clicking the heading says it isn't available. Newest patients come first | Add the `sortBy` values, then add them to `sortParams` in `lib/patients.ts`. The design's default sort is last visit, newest first |
 | Search by locality | A locality finds nothing. Name, phone and email work | Add `locality` to the search in `patient.service.ts`. No page change |
 | Filter by WhatsApp opt-out | Loads every patient and filters in the browser. Correct, but slow with many patients | Add the filter, then replace the loop in `fetchPatients` in `lib/patients.ts` |
-| Search in `GET /api/dues`, for the Pending dues tab | The tab says dues will show once billing is set up | Add the search, then use the endpoint in `fetchPatients` in `lib/patients.ts` |
+
+## Record payment (built)
+
+| Missing in the backend | What the window does for now | To connect it |
+|---|---|---|
+| Who saved a payment | Nothing. Only the time is stored | Needs sign-in. Then add the user to `payments` in `createPayment` |
+
+The split across visits isn't stored. It is worked out from the selected visit
+and the oldest-first rule in `lib/allocate-payments.ts`.
 
 ## Add patient form (built)
 

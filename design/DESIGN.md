@@ -41,7 +41,7 @@ The logo is `public/logo.png`. The pictures show an older logo and clinic name.
 
 | Need | Use |
 |---|---|
-| Add patient, Book appointment, Reschedule | One form component shown in `Dialog` on desktop and `Drawer` (from the bottom) on phones |
+| Add patient, Book appointment, Reschedule, Record payment | One form component shown in `Dialog` on desktop and `Drawer` (from the bottom) on phones |
 | Patient search, treatment search | `Combobox`, or `Popover` + `Command` |
 | Medical history | Multi-select built from `Popover` + checkboxes, with chosen items as `Badge` |
 | WhatsApp, walk-in, online | `Switch` |
@@ -111,7 +111,7 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 
 - Tabs: All, Pending dues, Opted out. Search by name, phone or locality. Sort by name, last visit or balance.
 - Desktop is a table, phone is a list.
-- **Collect** and **Balance due** are drawn, but billing is not designed yet. Do not build any payment flow.
+- **Collect** opens Record payment (section 11). On phones, patients with dues have a **Collect ₹25,180** button in their row. The rest of the row opens the profile.
 
 ## 9. Add patient, pictures 03
 
@@ -149,7 +149,28 @@ On phones a drawer leaves the top 72px of the page visible, scrolls inside, and 
 - On phones, Next visit comes before Previous visit, and WhatsApp, Call and Book stay fixed at the bottom.
 - Do not add tags such as Loyal, print slip, invoices, prescriptions, consent forms, packages or scans.
 
-## 11. Data
+## 11. Record payment, pictures 08
+
+One form, in a `Dialog` on desktop (580px wide) and a `Drawer` on phones.
+
+| Field | Rule |
+|---|---|
+| Payment for | Each unpaid visit with date, treatment and pending amount. Default "All pending visits", which pays the oldest first. With one unpaid visit, show it without a dropdown. Changing it resets the amount |
+| Amount received | Whole rupees (paise only when the dues have them), starts at the full pending amount. Keep Indian commas while typing without moving the cursor |
+| Quick amounts | Full, Half, ₹500, ₹1,000, ₹2,000. Hide fixed amounts that are not less than the pending amount |
+| Paid by | UPI (default), Cash, Card, Bank, Cash + UPI |
+| Cash + UPI | Two amounts. Typing one fills in the other, so they always add up to the amount received |
+| Date | Today by default, not in the future. Uses the app's own calendar, not the browser's date field in the pictures |
+| Note | Optional |
+
+- **Balance bar:** the share being paid, with "Pending ₹9,000" and "₹3,000 left after this" or "Fully paid after this".
+- The Save button shows the amount: "Save ₹6,000".
+- Errors: "Enter the amount received", "Only ₹9,000 is pending", "Enter both a cash and a UPI amount", "Choose a date", "Date can't be in the future".
+- After saving, show "₹6,000 received from Pallavi Gupta" and update the balance and the Dues count.
+- On the server: check the rules again, work out the pending amount there, save the payment in one transaction, and prevent double saving. Store cash and UPI parts separately, when it was saved and, once there is sign-in, who saved it. The split across visits is worked out from the selected visit and the oldest-first rule, not stored.
+- Do not add receipts, invoices, or editing and undoing of saved payments.
+
+## 12. Data
 
 Suggested types. If the project already has a schema, keep it and map to it.
 
@@ -193,7 +214,7 @@ interface Appointment {
 - If any price is missing, show "Price missing" instead of a wrong total.
 - Patient records are private health data. Keep them behind sign-in, check access on the server, and keep them out of logs and URLs.
 
-## 12. Accessibility
+## 13. Accessibility
 
 - Text contrast of at least 4.5:1. The theme colours already meet this, so do not lighten them.
 - Every input has a visible label, and every icon-only button has an `aria-label`.
@@ -201,9 +222,9 @@ interface Appointment {
 - Everything works by keyboard, with a visible focus ring.
 - Respect `prefers-reduced-motion`.
 
-## 13. Not decided yet: ask, do not invent
+## 14. Not decided yet: ask, do not invent
 
-- Billing, dues, payments and the Collect button
+- Billing, invoices, receipts, the Dues page, payment history, and editing or undoing a saved payment
 - Editing a patient (use the Add patient form with the values filled in, unless the owner says otherwise)
 - Reports, Growth, Settings, More, Import and notifications
 - Full treatment list with prices

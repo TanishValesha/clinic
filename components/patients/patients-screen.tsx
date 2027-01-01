@@ -17,7 +17,7 @@ import { usePatients } from "@/components/patients/use-patients";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDuesCount } from "@/hooks/use-dues-count";
+import { useLoad } from "@/hooks/use-load";
 import { notAvailable } from "@/lib/not-available";
 import {
   PATIENTS_PER_PAGE,
@@ -26,6 +26,7 @@ import {
   type PatientSort,
   type PatientTab,
 } from "@/lib/patients";
+import { fetchActiveDuesCount } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 
 const firstPage: PatientQuery = {
@@ -83,7 +84,10 @@ export function PatientsScreen() {
   // Kept after closing, so that the window can close with its animation
   const [payer, setPayer] = useState<{ patient: PatientRow; opening: number }>();
   const [paying, setPaying] = useState(false);
-  const duesCount = useDuesCount();
+  const { data: duesCount, retry: recountDues } = useLoad(
+    "dues",
+    fetchActiveDuesCount
+  );
   const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const { patients, loading, failed, totalPatients, reload } =
@@ -336,7 +340,10 @@ export function PatientsScreen() {
           patient={payer.patient}
           open={paying}
           onClose={() => setPaying(false)}
-          onChanged={reload}
+          onChanged={() => {
+            reload();
+            recountDues();
+          }}
         />
       )}
     </>

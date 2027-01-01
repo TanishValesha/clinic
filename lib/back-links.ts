@@ -11,6 +11,7 @@ export const toSchedule: BackLink = {
   label: "Back to schedule",
 };
 export const toPatients: BackLink = { href: "/patients", label: "Patients" };
+const toDues: BackLink = { href: "/dues", label: "Dues" };
 const toHome: BackLink = { href: "/", label: "Back to home" };
 
 /** An appointment that is opened from a patient's profile. */
@@ -27,6 +28,10 @@ export function appointmentBackLink({ from, patient }: Query): BackLink {
   return from === "home" ? toHome : toSchedule;
 }
 
+/** The profile, leading back to the Dues page. */
+export const profileFromDues = (patientId: string) =>
+  `/patients/${patientId}?from=dues`;
+
 /** The profile, leading back to the appointment it is opened from. */
 export function profileFromAppointment(
   id: string,
@@ -41,7 +46,9 @@ export function profileFromAppointment(
 }
 
 export function profileBackLink({ appointment, from }: Query): BackLink {
-  if (typeof appointment !== "string") return toPatients;
+  if (typeof appointment !== "string") {
+    return from === "dues" ? toDues : toPatients;
+  }
 
   return {
     href: `/appointments/${encodeURIComponent(appointment)}${from === "home" ? "?from=home" : ""}`,

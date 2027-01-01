@@ -178,7 +178,7 @@ function Profile({
     const selectable = appointments.filter((visit) => visit !== next);
     const selected =
       selectable.find((visit) => visit.id === selectedId) ?? latest;
-    const bookNext = () => onBook(suggested);
+    const bookNext = patient.isArchived ? undefined : () => onBook(suggested);
 
     path = (
       <section
@@ -333,7 +333,7 @@ export function ProfileScreen({ id, back }: { id: string; back: BackLink }) {
 
   return (
     <>
-      <ProfileFrame onBook={() => book()}>
+      <ProfileFrame onBook={patient?.isArchived ? undefined : () => book()}>
         {patient && today ? (
           <Profile
             patient={patient}

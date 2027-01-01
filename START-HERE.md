@@ -67,6 +67,12 @@ Build the patient profile from section 10 of design/DESIGN.md, including the vis
 Build the Record payment window from section 11 of design/DESIGN.md. Match the 08 images on desktop and phone. Show me a short plan first, including any database changes. Write tests for paying the oldest visit first, the Cash + UPI split, paying too much and double saving. Then compare screenshots and fix the differences.
 ```
 
+## Prompt 9: Dues
+
+```
+Build the Pending dues page from section 12 of design/DESIGN.md. Match the 09 images on desktop and phone, including the WhatsApp off, empty, loading and error ones. Reuse the Record payment window for Collect. Show me a short plan first. Write tests for the total, the day count, sorting, pages and a patient leaving the list once fully paid. Then compare screenshots and fix the differences.
+```
+
 ## If something looks wrong
 
 Point at the picture and name the difference, for example:

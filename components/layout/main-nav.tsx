@@ -7,7 +7,6 @@ import {
   Menu,
   ReceiptText,
   TrendingUp,
-  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -39,7 +38,7 @@ const patients: NavItem = {
   icon: sectionIcons.patients,
   href: "/patients",
 };
-const dues: NavItem = { label: "Dues", icon: Wallet };
+const dues: NavItem = { label: "Dues", icon: sectionIcons.dues, href: "/dues" };
 
 const desktopItems: NavItem[] = [
   home,

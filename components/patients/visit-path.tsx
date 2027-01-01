@@ -123,13 +123,15 @@ export function VisitPath({
    * line leads to a button to book it.
    */
   nextId: string | null;
-  onBook: () => void;
+  /** Without it there is no point to book. */
+  onBook?: () => void;
   className?: string;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const hasScrolled = useRef(false);
 
-  const total = points.length + (nextId ? 0 : 1);
+  const canBook = !nextId && !!onBook;
+  const total = points.length + (canBook ? 1 : 0);
   const selectedIndex = points.findIndex(({ id }) => id === selectedId);
   const nextIndex = nextId
     ? points.findIndex(({ id }) => id === nextId)
@@ -256,7 +258,7 @@ export function VisitPath({
             );
           })}
 
-          {!nextId && (
+          {canBook && (
             <Point
               index={total - 1}
               total={total}

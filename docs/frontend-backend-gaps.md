@@ -99,8 +99,8 @@ is neither a visit nor the next visit.
 
 ## Not designed or not built
 
-These controls show "isn't available yet": Billing, Dues, Reports, Growth, More,
-Notifications, Settings and Import. Search the code for
+These controls show "isn't available yet": Billing, Reports, Growth, More,
+Notifications, Settings, Import, and WhatsApp on the Dues page. Search the code for
 `notAvailable(`.
 
 ## Before real patient data

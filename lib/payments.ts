@@ -47,8 +47,8 @@ export async function savePayment(input: CreatePaymentInput) {
   }
 }
 
-/** How many patients owe money. */
-export async function fetchDuesCount(): Promise<number> {
+/** How many patients owe money, as in the list of patients: none archived. */
+export async function fetchActiveDuesCount(): Promise<number> {
   const response = await fetch("/api/patient?hasDues=true&limit=1");
   if (!response.ok) {
     throw new ApiError("Failed to count the dues", response.status);

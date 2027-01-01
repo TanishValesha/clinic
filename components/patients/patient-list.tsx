@@ -103,7 +103,7 @@ export function PatientTable({
           />
           <TableHead
             scope="col"
-            className="w-[19%] px-3 text-sm font-normal text-body-soft"
+            className="w-[19%] px-3 text-center text-sm font-normal text-body-soft"
           >
             Phone
           </TableHead>
@@ -112,14 +112,14 @@ export function PatientTable({
             by="lastVisit"
             sort={sort}
             onSort={onSort}
-            className="w-[17%]"
+            className="w-[17%] text-center"
           />
           <SortableHead
             label="Balance due"
             by="balance"
             sort={sort}
             onSort={onSort}
-            className="w-[16%] text-right"
+            className="w-[16%] text-center"
           />
           <TableHead scope="col" className="w-[150px] xl:w-[16%]">
             <span className="sr-only">Actions</span>
@@ -144,7 +144,7 @@ export function PatientTable({
                 </span>
               </span>
             </TableHead>
-            <TableCell className="px-3">
+            <TableCell className="px-3 text-center">
               <a
                 href={`tel:+91${patient.phone}`}
                 className="relative z-1 text-body-soft hover:text-accent-foreground"
@@ -152,10 +152,10 @@ export function PatientTable({
                 {formatPhone(patient.phone)}
               </a>
             </TableCell>
-            <TableCell className="px-3 text-body-soft">
+            <TableCell className="px-3 text-center text-body-soft">
               <LastVisit patient={patient} />
             </TableCell>
-            <TableCell className="px-3 text-right">
+            <TableCell className="px-3 text-center">
               {patient.balanceDue === undefined ? (
                 <Unknown />
               ) : patient.balanceDue > 0 ? (

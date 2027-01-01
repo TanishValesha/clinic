@@ -72,7 +72,7 @@ export function ProfileDetails({
         })}
       </dl>
 
-      <label className="mt-1 flex cursor-pointer items-center gap-3.5 border-t pt-4">
+      <label className="mt-1 flex cursor-pointer has-data-disabled:cursor-default items-center gap-3.5 border-t pt-4">
         <span className="min-w-0 flex-1">
           <span id="profile-opt-out-label" className="block">
             Opt out of WhatsApp communication
@@ -92,6 +92,7 @@ export function ProfileDetails({
           checked={patient.whatsappOptOut}
           // Not disabled, which would lose the keyboard's place
           readOnly={savingOptOut}
+          disabled={patient.isArchived}
           onCheckedChange={onOptOut}
         />
       </label>

@@ -147,9 +147,6 @@ export async function getDues({ sort, page, limit }: GetDuesQuery) {
   const paymentsOf = groupByPatient(paymentList);
   const today = todayInIndia();
 
-  // In paise. Each unpaid visit counts for its own age.
-  const ages = { days0To7: 0, days8To30: 0, days31To60: 0, over60Days: 0 };
-
   const patientList = debtors.flatMap((patient) => {
     const account = allocatePayments(
       chargesOf.get(patient.id) ?? [],
@@ -159,10 +156,6 @@ export async function getDues({ sort, page, limit }: GetDuesQuery) {
 
     // Paid in the moment between the queries
     if (unpaid.length === 0) return [];
-
-    for (const { chargeDate, due } of unpaid) {
-      ages[ageOf(daysBetween(chargeDate, today))] += toPaise(due);
-    }
 
     return {
       ...patient,
@@ -190,34 +183,27 @@ export async function getDues({ sort, page, limit }: GetDuesQuery) {
   );
 
   const total = patientList.length;
-  const totalDue = Object.values(ages).reduce((sum, age) => sum + age, 0);
+  const totalPages = Math.ceil(total / limit);
+  // The last page is gone when its last patient has paid
+  const shownPage = Math.min(page, Math.max(totalPages, 1));
+  const totalDue = patientList.reduce(
+    (sum, patient) => sum + toPaise(patient.balanceDue),
+    0
+  );
 
   return {
     summary: {
       totalDue: toRupees(totalDue),
       patients: total,
-      ages: {
-        days0To7: toRupees(ages.days0To7),
-        days8To30: toRupees(ages.days8To30),
-        days31To60: toRupees(ages.days31To60),
-        over60Days: toRupees(ages.over60Days),
-      },
     },
-    data: patientList.slice((page - 1) * limit, page * limit),
+    data: patientList.slice((shownPage - 1) * limit, shownPage * limit),
     pagination: {
-      page,
+      page: shownPage,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages,
     },
   };
-}
-
-function ageOf(days: number) {
-  if (days <= 7) return "days0To7";
-  if (days <= 30) return "days8To30";
-  if (days <= 60) return "days31To60";
-  return "over60Days";
 }
 
 function groupByPatient<T extends { patientId: string }>(rows: T[]) {

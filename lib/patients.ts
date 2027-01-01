@@ -180,6 +180,8 @@ export interface PatientRecord {
   currentMeds: string | null;
   medicalNotes: string | null;
   whatsappOptOut: boolean;
+  /** Can still pay, but can't be edited or booked. */
+  isArchived: boolean;
 }
 
 export async function fetchPatient(

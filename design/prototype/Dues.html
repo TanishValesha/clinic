@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pending dues</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8eaa48475124fd4e4ec49695a9a3c321) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Google Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/_blob/8720125ae85dd740e0bcb78e27dfb127) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+body{margin:0}
+a{color:#1c1b22;text-decoration:none}a:hover{color:#5641ae}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(86,65,174,.45);outline-offset:1px}
+input::placeholder,textarea::placeholder{color:#66646f}
+.nav a:hover,.ghost:hover{background:#f0eefa}
+.out:hover{background:#f7f5fd}
+.pri:hover{background:#322b6b}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#faf9fe}
+@media (max-width:820px){.wide{display:none!important}.pad{padding-left:16px!important;padding-right:16px!important}.shell{padding:0!important}}
+.hit:focus-visible{outline-offset:-3px!important;border-radius:12px}
+.drow:hover{background:#faf9fe}
+.out:disabled:hover{background:inherit}
+@keyframes sk{50%{opacity:.5}}
+.sk{animation:sk 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+@media (max-width:1040px){.drow{grid-template-columns:minmax(0,1fr) auto 128px 96px!important;row-gap:2px}.dn{grid-column:1;grid-row:1}.dm{grid-column:1;grid-row:2;padding-left:48px}.da{grid-column:2;grid-row:1/3}.dr{grid-column:3;grid-row:1/3}.dc{grid-column:4;grid-row:1/3}.dv{display:none!important}}
+@media (max-width:640px){.drow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.dn{grid-column:1}.da{grid-column:2;grid-row:1}.dm{grid-column:1/3}.dr{grid-column:1;grid-row:3;margin-top:8px}.dc{grid-column:2;grid-row:3;margin-top:8px}}
+</style>
+</helmet>
+<div class="shell" ref="{{ addRef }}" style="position: relative; min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px; background: #ebe6fb; color: #1c1b22; font-family: 'Google Sans', system-ui, sans-serif; font-size: 15px; line-height: 20px">
+<div style="flex: 1; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #ffffff">
+
+<header style="background: #f9f9f9">
+<div class="pad" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 28px; border-bottom: 1px solid #ececf1">
+<img src="/_blob/522e15eaf4f05bdeb5c4ee24085a1fa8" alt="" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: none">
+<div style="flex: 1; min-width: 160px; font-size: 18px; font-weight: 500">Glow Skin &amp; Laser Clinic</div>
+<button type="button" class="ghost" aria-label="Notifications, new" style="position: relative; width: 40px; height: 40px; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 400; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a2 2 0 0 0 3.400 0"></path></svg><span style="position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #6d55d3; box-shadow: 0 0 0 2px #ffffff"></span></button>
+<a href="#" class="ghost" aria-label="Settings" style="width: 40px; height: 40px; box-sizing: border-box; border: 1px solid #e2e1e9; border-radius: 10px; background: #ffffff; color: #1c1b22; font-weight: 400; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle></svg></a>
+</div>
+<div class="pad" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 28px; border-bottom: 1px solid #ececf1">
+<nav class="nav" aria-label="Main" style="display: flex; gap: 4px; min-width: 0; overflow-x: auto">
+<a href="Home.dc.html" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path><path d="M9 21v-8h6v8"></path></svg><span>Home</span></a>
+<a href="ScheduleDial.dc.html" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></svg><span>Schedule</span></a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"></path></svg><span>Patients</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V2l-3 2-2.5-2L12 4 9.500 2 7 4z"></path><path d="M8 9h8M8 14h8"></path></svg><span>Billing</span></a>
+<a href="#" aria-current="page" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 500; color: #5641ae; background: #e9e6f6"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg><span>Dues</span><sc-if value="{{ hasCount }}" hint-placeholder-val="{{ true }}"><span style="min-width: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: #5641ae; color: #ffffff; font-size: 12px; line-height: 20px; text-align: center">{{ dueCount }}</span></sc-if></a>
+<a href="#" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 17v-3M13 17V5M18 17V9"></path></svg><span>Reports</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7l-8.500 8.500-5-5L2 17M16 7h6v6"></path></svg><span>Growth</span><span style="padding: 0 7px; border-radius: 6px; background: #e9e5f9; color: #5641ae; font-size: 12px; line-height: 20px">New</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 400; color: #3b3a43; background: transparent"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg><span>More</span></a>
+</nav>
+<sc-if value="{{ detail }}" hint-placeholder-val="{{ false }}"><button type="button" class="pri" onClick="{{ bookVisit }}" style="height: 42px; padding: 0 18px 0 14px; border: 0; border-radius: 10px; background: #1e1a46; color: #ffffff; font-weight: 400; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg><span>Book appointment</span></button></sc-if>
+</div>
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><div class="pad" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 22px 28px 20px"><div style="display: flex; align-items: flex-start; gap: 14px"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #e9e6f6; color: #5641ae; display: flex; align-items: center; justify-content: center; flex: none"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 500">Pending dues</h1><sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}"><div class="tot" aria-live="polite" style="margin-top: 1px; font-variant-numeric: tabular-nums"><span style="font-size: 22px; font-weight: 500">{{ total }}</span><span style="color: #55535f"> {{ across }}</span></div></sc-if><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="sk" aria-hidden="true" style="width: 270px; height: 20px; margin: 2px 0; border-radius: 6px; background: #ececf1"></div></sc-if></div></div><sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Sort by" style="display: flex; align-items: center; gap: 4px"><span style="margin-right: 6px; color: #66646f">Sort</span><sc-for list="{{ sorts }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: {{ o.bg }}; color: {{ o.fg }}; font: inherit; font-weight: 400; cursor: pointer; white-space: nowrap">{{ o.name }}</button></sc-for></div></sc-if></div></sc-if>
+</header>
+
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ true }}"><section class="pad" aria-label="Patients with dues" style="flex: 1; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 6px 16px 22px; border-top: 1px solid #ececf1">
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}"><ul style="list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums"><sc-for list="{{ rows }}" as="p" hint-placeholder-count="20"><li class="drow" style="position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; min-height: 64px; box-sizing: border-box; padding: 9px 12px; border-bottom: 1px solid #f0eff4"><button type="button" class="hit" data-row="{{ p.name }}" aria-label="{{ p.openLabel }}" onClick="{{ p.open }}" style="position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: pointer"></button>
+<div class="dn" style="pointer-events: none; position: relative; min-width: 0; display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #e9e5f9; color: #494752; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex: none">{{ p.initials }}</span><span style="min-width: 0; font-weight: 500; overflow-wrap: anywhere">{{ p.name }}<sc-if value="{{ p.archived }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #eae9ef; color: #4b4955; font-size: 12px; line-height: 18px; font-weight: 400; white-space: nowrap; display: inline-block; vertical-align: 1px">Archived</span></sc-if></span></div>
+<div class="dm" style="pointer-events: none; position: relative; color: #55535f"><span>{{ p.meta }}</span><span style="white-space: nowrap; color: {{ p.ageFg }}; font-weight: {{ p.ageW }}">{{ p.age }}</span></div>
+<div class="da" style="pointer-events: none; position: relative; text-align: right; padding-right: 8px; font-size: 16px; font-weight: 500">{{ p.dueText }}</div>
+<div class="dr" style="position: relative"><sc-if value="{{ p.waOn }}" hint-placeholder-val="{{ true }}"><button type="button" class="out" aria-label="{{ p.remindLabel }}" onClick="{{ p.remind }}" style="width: 100%; height: 40px; box-sizing: border-box; border-radius: 10px; font: inherit; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0; border: 1px solid #e2e1e9; background: #ffffff; color: #1c1b22; cursor: pointer"><span style="display: flex; color: #0f7a43"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.500a8.400 8.400 0 0 1-12.300 7.400L3.500 20.500l1.700-5A8.400 8.400 0 1 1 21 11.500z"></path><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500"></path></svg></span><span>Remind</span></button></sc-if><sc-if value="{{ p.waOff }}" hint-placeholder-val="{{ false }}"><button type="button" disabled aria-label="{{ p.offLabel }}" style="width: 100%; height: 40px; box-sizing: border-box; border-radius: 10px; font: inherit; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0; border: 1px solid #ececf1; background: #f4f3f7; color: #66646f; cursor: not-allowed"><span>WhatsApp off</span></button></sc-if></div><div class="dc" style="position: relative"><button type="button" class="out" data-pay="{{ p.name }}" aria-label="{{ p.collectLabel }}" onClick="{{ p.collect }}" style="width: 100%; height: 40px; box-sizing: border-box; border-radius: 10px; font: inherit; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0; border: 1px solid #cfc6f5; background: #ffffff; color: #5641ae; font-weight: 500; cursor: pointer"><span>Collect</span></button></div><span class="dv" aria-hidden="true" style="pointer-events: none; position: relative; display: flex; color: #85838f"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></span></li></sc-for></ul><div style="margin-top: auto; padding: 0 12px"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><div aria-live="polite" style="color: #66646f">{{ showing }}</div><div style="display: flex; gap: 8px"><button type="button" class="out" disabled="{{ first }}" onClick="{{ prev }}" style="height: 40px; padding: 0 14px; border: 1px solid #e2e1e9; border-radius: 10px; background: {{ prevBg }}; color: {{ prevFg }}; font: inherit; cursor: pointer">Previous</button><button type="button" class="out" disabled="{{ last }}" onClick="{{ next }}" style="height: 40px; padding: 0 14px; border: 1px solid #e2e1e9; border-radius: 10px; background: {{ nextBg }}; color: {{ nextFg }}; font: inherit; cursor: pointer">Next</button></div></div></div></sc-if>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div role="status" aria-label="Loading dues" class="sk"><div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; height: 64px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid #f0eff4"><div style="display: flex; align-items: center; gap: 12px"><span style="display: block; width: 36px; height: 36px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 130px; height: 14px; border-radius: 6px; background: #ececf1"></span></div><span style="display: block; width: 240px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 76px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span></div><div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; height: 64px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid #f0eff4"><div style="display: flex; align-items: center; gap: 12px"><span style="display: block; width: 36px; height: 36px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 130px; height: 14px; border-radius: 6px; background: #ececf1"></span></div><span style="display: block; width: 240px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 76px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span></div><div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; height: 64px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid #f0eff4"><div style="display: flex; align-items: center; gap: 12px"><span style="display: block; width: 36px; height: 36px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 130px; height: 14px; border-radius: 6px; background: #ececf1"></span></div><span style="display: block; width: 240px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 76px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span></div><div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; height: 64px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid #f0eff4"><div style="display: flex; align-items: center; gap: 12px"><span style="display: block; width: 36px; height: 36px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 130px; height: 14px; border-radius: 6px; background: #ececf1"></span></div><span style="display: block; width: 240px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 76px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span></div><div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; height: 64px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid #f0eff4"><div style="display: flex; align-items: center; gap: 12px"><span style="display: block; width: 36px; height: 36px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 130px; height: 14px; border-radius: 6px; background: #ececf1"></span></div><span style="display: block; width: 240px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 76px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span></div><div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 120px 128px 96px 18px; column-gap: 12px; align-items: center; height: 64px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid #f0eff4"><div style="display: flex; align-items: center; gap: 12px"><span style="display: block; width: 36px; height: 36px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 130px; height: 14px; border-radius: 6px; background: #ececf1"></span></div><span style="display: block; width: 240px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 76px; height: 14px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span><span style="display: block; width: 100%; height: 40px; border-radius: 6px; background: #ececf1"></span></div></div></sc-if><sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; padding: 72px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px"><span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 16px; background: #f2f1fb; color: #5641ae; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><div role="status" style="font-size: 18px; line-height: 24px; font-weight: 500; text-align: center">No pending dues</div></div></sc-if><sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; padding: 72px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px"><span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 16px; background: #f2f1fb; color: #5641ae; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20.500h20z"></path><path d="M12 10v4.500M12 17.500v.01"></path></svg></span><div role="status" style="font-size: 18px; line-height: 24px; font-weight: 500; text-align: center">Dues couldn’t be loaded</div><button type="button" class="out" onClick="{{ retry }}" style="height: 44px; padding: 0 20px; border: 1px solid #cfc6f5; border-radius: 10px; background: #ffffff; color: #5641ae; font: inherit; font-weight: 500; cursor: pointer">Try again</button></div></sc-if>
+</section></sc-if>
+<sc-if value="{{ detail }}" hint-placeholder-val="{{ false }}"><div style="flex: 1"><dc-import name="Profile" who="{{ openName }}" info="{{ openInfo }}" plans="{{ openPlans }}" back-text="Dues" focus-first="{{ true }}" on-back="{{ closePatient }}" on-book="{{ bookVisit }}" on-move="{{ moveVisit }}" on-say="{{ say }}" hint-size="100%,1117px"></dc-import></div></sc-if>
+</div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; z-index: 20; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 12px 18px; border-radius: 12px; background: #1e1a46; color: #ffffff; white-space: nowrap">{{ toast }}</div></sc-if>
+<sc-if value="{{ booking }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="modal" style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 24px; display: flex; align-items: center; justify-content: center"><div style="width: 100%; max-width: 920px; border-radius: 18px; box-shadow: 0 24px 64px rgba(30,26,70,.3)"><dc-import name="BookAppointment" max-h="calc(100vh - 48px)" day="{{ bookDay }}" patient="{{ openName }}" phone="{{ openPhone }}" taken="{{ taken }}" on-close="{{ closeBook }}" on-save="{{ saveBook }}" focus-first="{{ clicked }}" hint-size="100%,660px"></dc-import></div></div></div></sc-if><sc-if value="{{ moving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="modal" style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 24px; display: flex; align-items: center; justify-content: center"><div style="width: 100%; max-width: 760px; border-radius: 18px; box-shadow: 0 24px 64px rgba(30,26,70,.3)"><dc-import name="BookAppointment" max-h="calc(100vh - 48px)" mode="move" patient="{{ openName }}" phone="{{ openPhone }}" at="{{ moveAt }}" day="{{ moveOff }}" taken="{{ taken }}" on-close="{{ stopMove }}" on-save="{{ saveMove }}" focus-first="{{ moving }}" hint-size="100%,420px"></dc-import></div></div></div></sc-if><sc-if value="{{ paying }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 10; inset: 0; background: rgba(30,26,70,.45)"><div class="modal" style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 24px; display: flex; align-items: center; justify-content: center"><div style="width: 100%; max-width: 580px; border-radius: 18px; box-shadow: 0 24px 64px rgba(30,26,70,.3)"><dc-import name="Payment" max-h="calc(100vh - 48px)" who="{{ payName }}" bills="{{ payBills }}" start-mode="{{ payMode }}" start-cash="{{ payCash }}" focus-first="{{ clicked }}" on-close="{{ closePay }}" on-save="{{ savePay }}" hint-size="100%,716px"></dc-import></div></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":null},"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // name, phone, unpaid visits [date, treatment, amount], flags
+    const L = 'Laser Hair Reduction', T = 'Tattoo Removal Session', C = 'Chemical Peel', A = 'Acne Treatment Session', E = 'Eyebrow Microblading', M = 'Melasma Treatment', D = 'Dermatology Consultation';
+    const day = [
+      ['Pallavi Gupta', '96089 07258', [['2026-11-06', L, 7500], ['2026-12-04', T, 9000], ['2026-12-28', L, 8680]]],
+      ['Manish Pandey', '90213 44870', [['2026-09-24', T, 11000], ['2026-10-22', T, 8090]]],
+      ['Megha Shukla', '92196 71710', [['2026-12-29', E, 16570]]],
+      ['Sakshi Singh', '98104 25519', [['2026-11-16', E, 14560]], { optOut: true }],
+      ['Rahul Singh', '97520 61384', [['2026-11-09', L, 7000], ['2026-12-07', L, 7480]], { archived: true }],
+      ['Abhishek Iyer', '95661 36863', [['2026-12-29', T, 14160]]],
+      ['Kavya Nair', '94473 80126', [['2026-12-11', M, 11800]]],
+      ['Arjun Mehta', '99870 15542', [['2026-10-15', T, 6250], ['2026-12-10', T, 4200]]],
+      ['Sneha Kulkarni', '90110 73865', [['2026-12-21', L, 9250]]],
+      ['Imran Khan', '96302 48871', [['2026-11-27', A, 3600], ['2026-12-18', C, 5000]]],
+      ['Divya Sharma', '98936 20417', [['2026-12-02', L, 7900]]],
+      ['Rohit Verma', '91655 39208', [['2026-10-30', A, 7200]]],
+      ['Anjali Deshmukh', '97645 11093', [['2026-12-15', C, 6400]]],
+      ['Nikhil Joshi', '90040 56718', [['2026-11-20', A, 2350], ['2026-12-12', A, 3500]]],
+      ['Farah Ali', '93010 84426', [['2026-12-23', M, 4700]]],
+      ['Harsh Agrawal', '98271 60935', [['2026-12-05', C, 4100]], { optOut: true }],
+      ['Tanvi Pandey', '91037 56571', [['2026-12-28', 'Treatment not recorded', 3900]]],
+      ['Ishita Bose', '98302 77140', [['2026-11-30', A, 3350]]],
+      ['Yash Patel', '97123 05584', [['2026-12-19', C, 2600]]],
+      ['Meera Pillai', '94461 32907', [['2026-12-08', A, 1900]]],
+      ['Deepak Sahu', '91790 28653', [['2026-12-26', D, 1464]]]
+    ];
+    const odd = [
+      ['Venkata Subramaniam Lakshminarayanan Raghunathan', '94440 61827', [['2026-08-14', T, 420000], ['2026-09-18', T, 414567], ['2026-10-23', T, 400000]]],
+      ['Mohammed Abdul Rahman Siddiqui', '98490 35572', [['2026-10-08', L, 24500]], { optOut: true, archived: true }],
+      day[3], day[4], day[5], day[20]
+    ];
+    const view = props.view || '';
+    this.all = (view === 'empty' ? [] : view === 'cases' ? odd : day).map(([name, phone, bills, f]) => ({ name, phone, bills, ...f }));
+    this.state = { mode: view === 'loading' || view === 'error' ? view : 'ready', sort: 'amount', page: 0, toast: '', openName: null, payName: null, booking: false, moving: false, plans: {}, bills: Object.fromEntries(this.all.map((p) => [p.name, p.bills])) };
+    this.addRef = (el) => { this.addBtn = el; };
+    this.mainRef = (el) => { this.main = el; };
+  }
+  say(toast) {
+    this.setState({ toast });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  leave() {
+    const name = this.state.openName;
+    this.setState({ openName: null, toast: '' }, () => { const row = this.addBtn && this.addBtn.getRootNode().querySelector('[data-row="' + name + '"]'); if (row) row.focus(); });
+  }
+  plan(name, list, note) {
+    this.setState((st) => ({ plans: { ...st.plans, [name]: list(st.plans[name] || []) }, booking: false, moving: false }));
+    this.say(note);
+  }
+  componentWillUnmount() { clearTimeout(this.timer); clearTimeout(this.loader); }
+  to(o) { this.setState(o, () => { if (this.main) this.main.scrollTop = 0; }); }
+  closePay() {
+    const name = this.state.payName;
+    this.setState({ payName: null }, () => { const r = this.addBtn, el = r && (r.querySelector('[data-pay="' + name + '"]') || r.querySelector('[data-pay]')); if (el) el.focus({ preventScroll: true }); });
+  }
+  savePay(b) {
+    const name = this.state.payName;
+    let rest = b.amount;
+    const list = this.state.bills[name].map(([d, w, n], i) => { const cut = b.visit < 0 || b.visit === i ? Math.min(rest, n) : 0; rest -= cut; return [d, w, n - cut]; }).filter((x) => x[2] > 0);
+    this.setState((st) => ({ bills: { ...st.bills, [name]: list } }), () => this.closePay());
+    this.say('₹' + b.amount.toLocaleString('en-IN') + ' received from ' + name);
+  }
+  about(name) {
+    const p = this.all.find((x) => x.name === name);
+    if (!p) return {};
+    const known = ['Pallavi Gupta', 'Megha Shukla', 'Abhishek Iyer', 'Tanvi Pandey'].includes(name);
+    return { phone: p.phone, optOut: !!p.optOut, ...(known ? {} : { visits: p.bills.map(([d, w]) => [d, '', w, 'Completed', '']) }) };
+  }
+  renderVals() {
+    const s = this.state, NOW = Date.UTC(2026, 11, 29), SIZE = 20;
+    const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const inr = (n) => '₹' + n.toLocaleString('en-IN'), at = (iso) => new Date(iso + 'T00:00:00Z'), ago = (iso) => Math.round((NOW - at(iso)) / 864e5);
+    const list = this.all.map((p) => ({ ...p, bills: s.bills[p.name] })).filter((p) => p.bills.length).map((p) => ({ ...p, due: p.bills.reduce((t, b) => t + b[2], 0), old: p.bills[0][0] }));
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    list.sort({ amount: (a, b) => b.due - a.due || byName(a, b), oldest: (a, b) => a.old.localeCompare(b.old) || b.due - a.due, name: byName }[s.sort]);
+    const n = list.length, pages = Math.max(1, Math.ceil(n / SIZE)), page = Math.min(s.page, pages - 1), from = page * SIZE, ok = s.mode === 'ready';
+    const rows = list.slice(from, from + SIZE).map((p) => {
+      const d = at(p.old), days = ago(p.old), late = days > 30, k = p.bills.length;
+      return { name: p.name, archived: !!p.archived, initials: ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(p.name.split(' ')), dueText: inr(p.due),
+        meta: k + (k === 1 ? ' visit' : ' visits') + ' · oldest ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCFullYear() + ' · ', age: days === 0 ? 'today' : days + (days === 1 ? ' day' : ' days'), ageFg: late ? '#b42318' : '#55535f', ageW: late ? 500 : 400,
+        waOn: !p.optOut, waOff: !!p.optOut, remindLabel: 'Remind ' + p.name + ' on WhatsApp', offLabel: 'WhatsApp off for ' + p.name, collectLabel: 'Collect dues from ' + p.name, openLabel: 'Open ' + p.name,
+        remind: () => this.say('Opens WhatsApp with a message to ' + p.name.split(' ')[0]), collect: () => this.setState({ payName: p.name, toast: '' }), open: () => this.setState({ openName: p.name, toast: '' }) };
+    });
+    const plan = (s.plans[s.openName] || [])[0] || {}, off = (x) => (x ? '#f9f9f9' : '#ffffff'), fg = (x) => (x ? '#706e79' : '#1c1b22');
+    return {
+      addRef: this.addRef, mainRef: this.mainRef, toast: s.toast, say: (t) => this.say(t),
+      ready: ok && n > 0, none: ok && n === 0, loading: s.mode === 'loading', failed: s.mode === 'error', hasCount: ok && n > 0, dueCount: n, navText: ok && n ? 'Dues ' + n : 'Dues',
+      retry: () => { this.setState({ mode: 'loading' }); clearTimeout(this.loader); this.loader = setTimeout(() => this.setState({ mode: 'ready' }), 900); },
+      total: inr(list.reduce((t, p) => t + p.due, 0)), across: 'across ' + n + (n === 1 ? ' patient' : ' patients'), rows,
+      sorts: [['amount', 'Amount'], ['oldest', 'Oldest'], ['name', 'A–Z']].map(([k, name]) => { const on = s.sort === k; return { name, on, bg: on ? '#e9e6f6' : 'transparent', fg: on ? '#5641ae' : '#494752', pick: () => this.to({ sort: k, page: 0 }) }; }),
+      showing: 'Showing ' + (from + 1) + '–' + (from + rows.length) + ' of ' + n, first: page === 0, last: page === pages - 1, prev: () => this.to({ page: page - 1 }), next: () => this.to({ page: page + 1 }),
+      prevBg: off(page === 0), prevFg: fg(page === 0), nextBg: off(page === pages - 1), nextFg: fg(page === pages - 1),
+      paying: !!s.payName, payName: s.payName || '', payMode: undefined, payCash: undefined, clicked: true, closePay: () => this.closePay(), savePay: (b) => this.savePay(b),
+      payBills: (s.bills[s.payName] || []).map(([d, w, a]) => [ago(d) === 0 ? 'Today' : at(d).getUTCDate() + ' ' + MON[at(d).getUTCMonth()], w, a]),
+      listing: !s.openName, detail: !!s.openName, openName: s.openName || '', openPlans: s.plans[s.openName] || [], openInfo: this.about(s.openName), openPhone: this.about(s.openName).phone || '', closePatient: () => this.leave(),
+      bookVisit: () => this.setState({ booking: true, toast: '' }), moveVisit: () => this.setState({ moving: true, toast: '' }), booking: s.booking, moving: s.moving, bookDay: 0, moveAt: plan.min ?? null, moveOff: plan.off ?? 0,
+      taken: Object.entries(s.plans).flatMap(([name, l]) => l.filter((a, i) => !(s.moving && name === s.openName && i === 0)).map((a) => a.off + '|' + a.min + '|' + name)),
+      closeBook: () => this.setState({ booking: false }), stopMove: () => this.setState({ moving: false }),
+      saveBook: (b) => this.plan(b.name, (l) => [...l, { off: b.off, min: b.min, what: b.treatments.map((t) => t.name).join(', ') }].sort((x, y) => x.off - y.off || x.min - y.min), 'Visit booked at ' + b.clock),
+      saveMove: (b) => this.plan(s.openName, (l) => l.map((a, i) => (i ? a : { ...a, off: b.off, min: b.min })).sort((x, y) => x.off - y.off || x.min - y.min), 'Visit moved to ' + b.clock)
+    };
+  }
+}
+</script>
+</body>
+</html>

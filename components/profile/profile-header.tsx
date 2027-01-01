@@ -2,64 +2,14 @@ import { ChevronLeft, Pencil, Phone, Plus, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 import { PhoneActionBar } from "@/components/layout/phone-action-bar";
+import { ArchivedTag } from "@/components/patients/archived-tag";
 import { PatientAvatar } from "@/components/patients/patient-avatar";
+import { WhatsAppButton } from "@/components/patients/whatsapp-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { type BackLink, toPatients } from "@/lib/back-links";
 import { formatAge, formatPhone, type PatientRecord } from "@/lib/patients";
 import { cn } from "@/lib/utils";
 import { bloodGroups, genders } from "@/lib/validations/patient-form.schema";
-
-/** A speech bubble with a phone, because lucide has no brand icons. */
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cn("size-[18px]", className)}
-    >
-      <path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.7-5A8.4 8.4 0 1 1 21 11.5z" />
-      <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
-    </svg>
-  );
-}
-
-function WhatsAppLink({
-  patient,
-  className,
-}: {
-  patient: PatientRecord;
-  className?: string;
-}) {
-  if (patient.whatsappOptOut) {
-    return (
-      <Button variant="outline" size="lg" disabled className={className}>
-        <WhatsAppIcon />
-        WhatsApp off
-      </Button>
-    );
-  }
-
-  return (
-    <a
-      href={`https://wa.me/91${patient.phone}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`WhatsApp ${patient.name}`}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "lg" }),
-        className
-      )}
-    >
-      <WhatsAppIcon className="text-status-completed-foreground" />
-      WhatsApp
-    </a>
-  );
-}
 
 function CallLink({
   patient,
@@ -159,6 +109,7 @@ function Identity({ patient }: { patient: PatientRecord }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-[3px]">
         <h1 className="text-2xl leading-[30px] font-medium wrap-anywhere md:text-[32px] md:leading-[38px]">
           {patient.name}
+          {patient.isArchived && <ArchivedTag className="align-middle" />}
         </h1>
         <p className="text-muted-foreground tabular-nums max-md:text-sm max-md:leading-5">
           {facts.join(", ")}
@@ -203,7 +154,7 @@ export function ProfileHeader({
       <PhoneTopBar back={back}>
         <div className="flex gap-2">
           {dues}
-          <EditButton onEdit={onEdit} />
+          {!patient.isArchived && <EditButton onEdit={onEdit} />}
         </div>
       </PhoneTopBar>
 
@@ -213,25 +164,30 @@ export function ProfileHeader({
           <Identity patient={patient} />
           <div className="flex gap-2 max-md:hidden">
             <div className="lg:hidden">{dues}</div>
-            <WhatsAppLink patient={patient} className="pr-4 pl-[13px]" />
+            <WhatsAppButton patient={patient} className="pr-4 pl-[13px]" />
             <CallLink patient={patient} className="pr-4 pl-[13px]" />
-            <EditButton onEdit={onEdit} />
+            {!patient.isArchived && <EditButton onEdit={onEdit} />}
           </div>
         </div>
         {children}
       </div>
 
       <PhoneActionBar>
-        <WhatsAppLink patient={patient} className="flex-none px-2.5" />
+        <WhatsAppButton
+          patient={patient}
+          className={patient.isArchived ? "flex-1" : "flex-none px-2.5"}
+        />
         <CallLink patient={patient} className="min-w-0 flex-1 px-2" />
-        <Button
-          size="lg"
-          className="min-w-0 flex-1 px-2 font-medium"
-          onClick={onBook}
-        >
-          <Plus />
-          Book
-        </Button>
+        {!patient.isArchived && (
+          <Button
+            size="lg"
+            className="min-w-0 flex-1 px-2 font-medium"
+            onClick={onBook}
+          >
+            <Plus />
+            Book
+          </Button>
+        )}
       </PhoneActionBar>
     </>
   );

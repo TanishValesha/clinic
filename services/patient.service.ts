@@ -187,16 +187,12 @@ export async function updatePatient(
   return patient ?? null;
 }
 
+/** Also finds archived patients, who can still have dues. */
 export async function getPatientById(id: string) {
   const [patient] = await db
     .select()
     .from(patients)
-    .where(
-      and(
-        eq(patients.id, id),
-        eq(patients.isArchived, false)
-      )
-    )
+    .where(eq(patients.id, id))
     .limit(1);
 
   return patient ?? null;

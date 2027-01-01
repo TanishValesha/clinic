@@ -134,11 +134,12 @@ export function NextVisitPanel({
   suggested: string | null;
   today: string;
   onReschedule: () => void;
-  onBook: () => void;
+  /** Left out for a patient who can't be booked. */
+  onBook?: () => void;
 }) {
   let action: React.ReactNode;
   if (!next) {
-    action = (
+    action = onBook && (
       <Button size="lg" className={onNavyStyle} onClick={onBook}>
         Book next visit
       </Button>
@@ -206,9 +207,11 @@ export function NextVisitPanel({
             Nothing booked
           </p>
           <p className="relative text-primary-soft-foreground">
-            {suggested
-              ? `Going by past visits, due around ${dayOfMonth(suggested)} ${longMonth(suggested)}`
-              : "Book a visit so it shows here"}
+            {!onBook
+              ? "Archived patients can’t be booked"
+              : suggested
+                ? `Going by past visits, due around ${dayOfMonth(suggested)} ${longMonth(suggested)}`
+                : "Book a visit so it shows here"}
           </p>
         </>
       )}

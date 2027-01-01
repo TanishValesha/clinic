@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-import { fetchDuesCount } from "@/lib/payments";
+import { fetchDuesCount } from "@/lib/dues";
 
-// Shared, because the menu and the Patients page show the same number
+// Shared, because the desktop and the phone menu show the same number
 let count: number | null = null;
 let latest = 0;
 const listeners = new Set<() => void>();

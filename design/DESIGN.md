@@ -171,7 +171,34 @@ One form, in a `Dialog` on desktop (580px wide) and a `Drawer` on phones.
 - On the server: check the rules again, work out the pending amount there, save the payment in one transaction, and prevent double saving. Store cash and UPI parts separately, when it was saved and, once there is sign-in, who saved it. The split across visits is worked out from the selected visit and the oldest-first rule, not stored.
 - Do not add receipts, invoices, or editing and undoing of saved payments.
 
-## 12. Data
+## 12. Pending dues (`/dues`), pictures 09
+
+The receptionist sees who owes money, how much and for how long, then collects it.
+
+- **Title:** "Pending dues", with the Dues icon before it on desktop. Below it: "₹1,93,504 across 21 patients", with the amount larger and darker. This is the only total on the page.
+- **Sort:** Amount (highest first, default), Oldest, A–Z. Changing it goes back to page 1.
+- **No summary boxes, day groups or charts.** The list starts directly below the title.
+
+Each row:
+
+| Part | Rule |
+|---|---|
+| Name | Initials and full name. Long names wrap, never cut off. Archived patients who still owe money get a small "Archived" tag |
+| Visits | "2 visits · oldest 24 Sep 2026 · 96 days". Count unpaid visits only. Days are counted from the oldest unpaid visit: "today", "1 day", "18 days". More than 30 days is red and medium weight |
+| Amount | Total still unpaid, with Indian commas. Must fit ₹12,34,567 |
+| WhatsApp | The same button as on the profile, also "WhatsApp off" for patients who opted out. Pressing it only says that it isn't available yet, until reminders and notifications are built. The pictures call it Remind |
+| Collect | Opens Record payment (section 11) for that patient |
+| Rest of the row | Opens the patient's profile. Back returns to Dues |
+
+- **Phone:** name and amount on the first line, visits below, then WhatsApp and Collect side by side, 44px high. The three sort options share one row.
+- **Pages:** 20 patients each, "Showing 1–20 of 21", Previous and Next. Sort and split into pages on the server.
+- **After a payment:** update the row, the total and the Dues count in the menu. A fully paid patient leaves the list. If the last patient on a page leaves, show the previous page.
+- **Nobody owes anything:** "No pending dues". Hide the total, sort and Dues count.
+- **Loading:** grey placeholder rows. **Error:** "Dues couldn't be loaded" with Try again.
+- The total and the count in the menu cover every patient with dues, including archived ones, not only the current page.
+- An archived patient's profile shows the Archived tag and **Collect**, without editing or booking.
+
+## 13. Data
 
 Suggested types. If the project already has a schema, keep it and map to it.
 
@@ -215,7 +242,7 @@ interface Appointment {
 - If any price is missing, show "Price missing" instead of a wrong total.
 - Patient records are private health data. Keep them behind sign-in, check access on the server, and keep them out of logs and URLs.
 
-## 13. Accessibility
+## 14. Accessibility
 
 - Text contrast of at least 4.5:1. The theme colours already meet this, so do not lighten them.
 - Every input has a visible label, and every icon-only button has an `aria-label`.
@@ -223,10 +250,10 @@ interface Appointment {
 - Everything works by keyboard, with a visible focus ring.
 - Respect `prefers-reduced-motion`.
 
-## 14. Not decided yet: ask, do not invent
+## 15. Not decided yet: ask, do not invent
 
-- Billing, invoices, receipts, the Dues page, payment history, and editing or undoing a saved payment
+- Billing, invoices, receipts, payment history, and editing or undoing a saved payment
 - Editing a patient (use the Add patient form with the values filled in, unless the owner says otherwise)
-- Reports, Growth, Settings, More, Import and notifications
+- Reports, Growth, Settings, More, Import, and reminders and notifications, with the wording of each message
 - Full treatment list with prices
 - Whether treatments lock after a visit is completed

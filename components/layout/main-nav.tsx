@@ -6,6 +6,12 @@ import { usePathname } from "next/navigation";
 import { type ComponentType, Suspense } from "react";
 
 import { sectionIcons } from "@/components/layout/page-icon";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useDuesCount } from "@/hooks/use-dues-count";
 import { notAvailable } from "@/lib/not-available";
 import { cn } from "@/lib/utils";
@@ -52,10 +58,12 @@ const phoneItems: NavItem[] = [
   home,
   schedule,
   patients,
-  // Payments opens from Dues, because there is no room for it here
+  // Payments opens from Dues and More, because there is no room for it here
   { ...dues, also: payments.href },
-  { label: "More", icon: Menu },
 ];
+
+/** What the More button on phones opens. */
+const phoneMoreItems = [payments];
 
 function isCurrent({ href, also }: NavItem, pathname: string) {
   if (!href) return false;
@@ -142,6 +150,49 @@ function DesktopItems({ pathname }: ItemsProps) {
   );
 }
 
+const phoneEntry = cn(
+  "flex h-12 flex-col items-center justify-center gap-1 rounded-lg",
+  focusRing
+);
+
+function PhoneMore({ pathname }: ItemsProps) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          phoneEntry,
+          "text-body-soft aria-expanded:text-accent-foreground"
+        )}
+      >
+        <Menu aria-hidden="true" className="size-5" />
+        More
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side="top"
+        align="end"
+        sideOffset={10}
+        className="w-[200px] rounded-[14px] border border-input p-1.5 shadow-xl shadow-primary/15 ring-0"
+      >
+        {phoneMoreItems.map((item) => (
+          <DropdownMenuItem
+            key={item.label}
+            className="min-h-12 gap-3 rounded-[9px] px-3 text-base"
+            render={
+              <Link
+                href={item.href!}
+                aria-current={isCurrent(item, pathname) ? "page" : undefined}
+              />
+            }
+          >
+            <item.icon aria-hidden="true" className="size-[18px] text-brand" />
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function PhoneItems({ pathname }: ItemsProps) {
   const duesCount = useDuesCount();
 
@@ -159,8 +210,7 @@ function PhoneItems({ pathname }: ItemsProps) {
             item={item}
             current={current}
             className={cn(
-              "flex h-12 flex-col items-center justify-center gap-1 rounded-lg",
-              focusRing,
+              phoneEntry,
               current ? "text-accent-foreground" : "text-body-soft"
             )}
           >
@@ -175,6 +225,7 @@ function PhoneItems({ pathname }: ItemsProps) {
           </NavEntry>
         );
       })}
+      <PhoneMore pathname={pathname} />
     </nav>
   );
 }

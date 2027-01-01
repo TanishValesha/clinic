@@ -33,7 +33,7 @@ All names, phone numbers, health details and statistics in the pictures are samp
 2. Menu row: Home, Schedule, Patients, Dues, Payments, Reports, More. Some pictures also show Billing and Growth, which were removed. The current page is a lavender pill. The main action button is on the right.
 3. Page title area on `muted`, then the white content. On pages from the menu, the section's menu icon stands before the title (desktop only).
 
-**Phone (below 768px):** no top menu. A fixed bottom menu has Home, Schedule, Patients, Dues, More. The page title and main action are at the top.
+**Phone (below 768px):** no top menu. A fixed bottom menu has Home, Schedule, Patients, Dues, More. More opens a small menu with Payments. The page title and main action are at the top.
 
 The logo is `public/logo.png`. The pictures show an older logo and clinic name.
 

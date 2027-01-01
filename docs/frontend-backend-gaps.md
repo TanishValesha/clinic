@@ -31,6 +31,12 @@ When the appointments can't be loaded, the page shows sample data from
 The split across visits isn't stored. It is worked out from the selected visit
 and the oldest-first rule in `lib/allocate-payments.ts`.
 
+## Payments page (built)
+
+| Missing in the backend | What the page does for now | To connect it |
+|---|---|---|
+| Who cancelled a payment, and who may | Nothing. Anyone can cancel, and only the time and reason are stored | Needs sign-in. Then check and store the user in `cancelPayment` in `payment.service.ts` |
+
 ## Add patient form (built)
 
 | Missing in the backend | What the form does for now | To connect it |

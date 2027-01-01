@@ -30,8 +30,8 @@ All names, phone numbers, health details and statistics in the pictures are samp
 
 **Desktop:** one white page that fills the window, without a coloured border around it. The pictures still show the old lavender border.
 1. Top bar: logo, clinic name, notifications, settings.
-2. Menu row: Home, Schedule, Patients, Dues, Reports, More. The pictures also show Billing and Growth, which were removed. The current page is a lavender pill. The main action button is on the right.
-3. Page title area on `muted`, then the white content. On Home, Schedule and Patients, the section's menu icon stands before the title (desktop only).
+2. Menu row: Home, Schedule, Patients, Dues, Payments, Reports, More. Some pictures also show Billing and Growth, which were removed. The current page is a lavender pill. The main action button is on the right.
+3. Page title area on `muted`, then the white content. On pages from the menu, the section's menu icon stands before the title (desktop only).
 
 **Phone (below 768px):** no top menu. A fixed bottom menu has Home, Schedule, Patients, Dues, More. The page title and main action are at the top.
 
@@ -169,7 +169,7 @@ One form, in a `Dialog` on desktop (580px wide) and a `Drawer` on phones.
 - Errors: "Enter the amount received", "Only ₹9,000 is pending", "Enter both a cash and a UPI amount", "Choose a date", "Date can't be in the future".
 - After saving, show "₹6,000 received from Pallavi Gupta" and update the balance and the Dues count.
 - On the server: check the rules again, work out the pending amount there, save the payment in one transaction, and prevent double saving. Store cash and UPI parts separately, when it was saved and, once there is sign-in, who saved it. The split across visits is worked out from the selected visit and the oldest-first rule, not stored.
-- Do not add receipts, invoices, or editing and undoing of saved payments.
+- A saved payment is never edited. A mistake is cancelled on the Payments page (section 13). Do not add receipts or invoices.
 
 ## 12. Pending dues (`/dues`), pictures 09
 
@@ -191,7 +191,7 @@ Each row:
 | Rest of the row | Opens the patient's profile. Back returns to Dues |
 
 - **Breakdown:** opens a list of visits below the row. Each visit has its date, treatments, "Paid", "Part paid" or "Not paid", and what is still due. Part paid ones also say "₹2,000 of ₹7,500 paid". Unpaid visits come first, oldest first, then the latest 3 paid ones with "Show 4 more paid visits". Nothing else goes in it. The pictures don't show it.
-- **Phone:** name and amount on the first line, "View breakdown" below, then WhatsApp and Collect side by side, 44px high. The three sort options share one row.
+- **Phone:** a **Payments** button at the top right opens the Payments page (picture 10h), with the total on its own line below. Name and amount on the first line, "View breakdown" below, then WhatsApp and Collect side by side, 44px high. The three sort options share one row.
 - **Pages:** 20 patients each, "Showing 1–20 of 21", Previous and Next. Sort and split into pages on the server.
 - **After a payment:** update the row, the total and the Dues count in the menu. A fully paid patient leaves the list. If the last patient on a page leaves, show the previous page.
 - **Nobody owes anything:** "No pending dues". Hide the total, sort and Dues count.
@@ -199,7 +199,44 @@ Each row:
 - The total and the count in the menu cover every patient with dues, including archived ones, not only the current page.
 - An archived patient's profile shows the Archived tag and **Collect**, without editing or booking.
 
-## 13. Data
+## 13. Payments (`/payments`), pictures 10
+
+Every payment received on a day, so the receptionist can match the cash drawer in the evening and cancel mistakes. Records only: no invoices, bills or receipts. No charts.
+
+- **Opens from:** the desktop menu, and the Payments button on Dues on phones. On phones it has a back arrow to Dues, and Dues stays highlighted in the bottom menu.
+- **Day picker:** previous arrow, date, next arrow. Text: "Today, 29 December", "Yesterday, 28 December", "Saturday, 26 December". Pressing the date opens the calendar (picture 10i), weeks start on Monday. Future days can't be chosen and the next arrow is off on today. Other days show a **Today** button.
+- **Totals:** "Received" is the largest number, then UPI, Cash, Card and Bank. Cash has a light violet background because it is matched with the drawer. A split payment adds its cash part to Cash and its UPI part to UPI. Cancelled payments never count.
+
+Each row, newest first:
+
+| Part | Rule |
+|---|---|
+| Time | When it was saved, such as "5:25 PM" |
+| Patient | Initials and name. The name is a violet link to the profile. Long names wrap |
+| Paid by | UPI, Cash, Card or Bank. A split is one row: "Cash ₹5,000 + UPI ₹2,500" |
+| Note | Only when there is one, grey |
+| Amount | Indian commas. Must fit ₹12,34,567 |
+| "..." menu | One item: **Cancel payment**, in red |
+
+- **Cancelled rows** stay in place with a "Cancelled" tag, the reason, and the amount crossed out. They have no menu.
+
+**Cancel window**
+- "Cancel this payment?", then patient, amount, paid by and date.
+- "₹10,450 will be added back to Arjun Mehta's dues. The payment stays in the list as cancelled."
+- Reason, required: Wrong amount, Wrong patient, Entered twice, Other. Other opens a text field, also required.
+- Errors: "Choose a reason" and, for an empty Other, "Write the reason".
+- **Keep payment** (outlined), and **Cancel payment** filled navy (`primary`), like the main button in every other window. Not red. Escape closes the window without cancelling.
+- Then show "Payment cancelled. ₹10,450 is due again" and update the row, the totals and the Dues count.
+- Payments can't be edited and cancelling can't be undone. To correct one, cancel it and record it again.
+
+**On the server**
+- Never delete a payment. Save when it was cancelled, the reason and, once there is sign-in, who did it.
+- Dues are worked out from visits minus payments that aren't cancelled, so cancelling brings them back by itself. Cancelling the same payment twice is refused.
+- A payment belongs to the day chosen in Record payment. The time shown is when it was saved. When that was on another day, the day is shown too: "Saved 31 Dec, 5:25 PM". Use Asia/Kolkata for days.
+
+**Other states:** "No payments on this day", grey placeholder rows while loading, and "Payments couldn't be loaded" with Try again. The day picker stays usable in all of them.
+
+## 14. Data
 
 Suggested types. If the project already has a schema, keep it and map to it.
 
@@ -243,7 +280,7 @@ interface Appointment {
 - If any price is missing, show "Price missing" instead of a wrong total.
 - Patient records are private health data. Keep them behind sign-in, check access on the server, and keep them out of logs and URLs.
 
-## 14. Accessibility
+## 15. Accessibility
 
 - Text contrast of at least 4.5:1. The theme colours already meet this, so do not lighten them.
 - Every input has a visible label, and every icon-only button has an `aria-label`.
@@ -251,9 +288,10 @@ interface Appointment {
 - Everything works by keyboard, with a visible focus ring.
 - Respect `prefers-reduced-motion`.
 
-## 15. Not decided yet: ask, do not invent
+## 16. Not decided yet: ask, do not invent
 
-- Invoices, receipts, payment history, and editing or undoing a saved payment
+- Invoices and receipts
+- Who is allowed to cancel a payment. Until decided, anyone who can record one can cancel it
 - Editing a patient (use the Add patient form with the values filled in, unless the owner says otherwise)
 - Reports, Settings, More, Import, and reminders and notifications, with the wording of each message
 - Full treatment list with prices

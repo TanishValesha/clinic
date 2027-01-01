@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ChartColumn,
-  LayoutGrid,
-  type LucideIcon,
-  Menu,
-} from "lucide-react";
+import { ChartColumn, LayoutGrid, type LucideIcon, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentType, Suspense } from "react";
@@ -37,12 +32,18 @@ const patients: NavItem = {
   href: "/patients",
 };
 const dues: NavItem = { label: "Dues", icon: sectionIcons.dues, href: "/dues" };
+const payments: NavItem = {
+  label: "Payments",
+  icon: sectionIcons.payments,
+  href: "/payments",
+};
 
 const desktopItems: NavItem[] = [
   home,
   schedule,
   patients,
   dues,
+  payments,
   { label: "Reports", icon: ChartColumn },
   { label: "More", icon: LayoutGrid },
 ];
@@ -51,7 +52,8 @@ const phoneItems: NavItem[] = [
   home,
   schedule,
   patients,
-  dues,
+  // Payments opens from Dues, because there is no room for it here
+  { ...dues, also: payments.href },
   { label: "More", icon: Menu },
 ];
 
@@ -60,8 +62,7 @@ function isCurrent({ href, also }: NavItem, pathname: string) {
   if (href === "/") return pathname === "/";
 
   return [href, also].some(
-    (path) =>
-      path && (pathname === path || pathname.startsWith(`${path}/`))
+    (path) => path && (pathname === path || pathname.startsWith(`${path}/`))
   );
 }
 
@@ -129,7 +130,7 @@ function DesktopItems({ pathname }: ItemsProps) {
           >
             <item.icon aria-hidden="true" className="size-4" />
             {item.label}
-            {item === dues && !!duesCount && (
+            {item.href === dues.href && !!duesCount && (
               <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 text-brand-foreground tabular-nums">
                 {duesCount}
               </span>
@@ -168,7 +169,7 @@ function PhoneItems({ pathname }: ItemsProps) {
               className="size-5"
               strokeWidth={current ? 2.4 : 2}
             />
-            {item === dues && duesCount
+            {item.href === dues.href && duesCount
               ? `${item.label} ${duesCount}`
               : item.label}
           </NavEntry>

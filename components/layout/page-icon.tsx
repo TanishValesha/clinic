@@ -1,4 +1,11 @@
-import { Calendar, House, type LucideIcon, Users, Wallet } from "lucide-react";
+import {
+  Calendar,
+  House,
+  IndianRupee,
+  type LucideIcon,
+  Users,
+  Wallet,
+} from "lucide-react";
 
 /** The icons of the sections, the same in the menu and in the page title. */
 export const sectionIcons = {
@@ -6,6 +13,7 @@ export const sectionIcons = {
   schedule: Calendar,
   patients: Users,
   dues: Wallet,
+  payments: IndianRupee,
 } satisfies Record<string, LucideIcon>;
 
 /** Goes inside the page title. Phones have the logo there instead. */

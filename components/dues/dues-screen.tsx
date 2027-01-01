@@ -1,14 +1,16 @@
 "use client";
 
-import { type LucideIcon, TriangleAlert, Wallet } from "lucide-react";
+import { IndianRupee, TriangleAlert, Wallet } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { DuesList, LoadingDues } from "@/components/dues/dues-list";
 import { Logo } from "@/components/layout/logo";
 import { PageFrame } from "@/components/layout/page-frame";
 import { PageIcon } from "@/components/layout/page-icon";
+import { PageMessage } from "@/components/layout/page-message";
 import { RecordPaymentWindow } from "@/components/payments/record-payment-window";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/hooks/use-load";
 import { type Due, DUES_PER_PAGE, type DuesSort, fetchDues } from "@/lib/dues";
@@ -20,29 +22,6 @@ const sorts: { id: DuesSort; label: string }[] = [
   { id: "oldest", label: "Oldest" },
   { id: "name", label: "A–Z" },
 ];
-
-function Message({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: LucideIcon;
-  title: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-[72px] text-center">
-      <span
-        aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-[16px] bg-surface-tint text-brand"
-      >
-        <Icon className="size-[26px]" />
-      </span>
-      <p className="text-lg leading-6 font-medium">{title}</p>
-      {children}
-    </div>
-  );
-}
 
 export function DuesScreen() {
   const [query, setQuery] = useState<{ sort: DuesSort; page: number }>({
@@ -71,7 +50,7 @@ export function DuesScreen() {
   if (error) {
     list = (
       <div role="alert" className="flex flex-1 flex-col">
-        <Message icon={TriangleAlert} title="Dues couldn’t be loaded">
+        <PageMessage icon={TriangleAlert} title="Dues couldn’t be loaded">
           <Button
             variant="outline"
             className="border-timeline-completed font-medium text-brand hover:text-brand max-md:h-11"
@@ -79,13 +58,13 @@ export function DuesScreen() {
           >
             Try again
           </Button>
-        </Message>
+        </PageMessage>
       </div>
     );
   } else if (!dues) {
     list = <LoadingDues />;
   } else if (!hasDues) {
-    list = <Message icon={Wallet} title="No pending dues" />;
+    list = <PageMessage icon={Wallet} title="No pending dues" />;
   } else {
     const { rows, page, summary } = dues;
     const start = (page - 1) * DUES_PER_PAGE;
@@ -133,29 +112,37 @@ export function DuesScreen() {
     <>
       <PageFrame>
         <div className="flex flex-col gap-2.5 border-b bg-muted px-4 pt-3.5 pb-2.5 max-md:sticky max-md:top-0 max-md:z-10 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4 md:px-7 md:pt-[22px] md:pb-5">
-          <div className="flex items-center gap-3">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 md:block">
             <Logo className="md:hidden" />
-            <div className="min-w-0 md:flex md:flex-col md:gap-2">
-              <h1 className="text-[22px] leading-[26px] font-medium tracking-[-0.02em] md:flex md:items-center md:gap-3 md:text-[32px] md:leading-10 md:tracking-normal">
-                <PageIcon section="dues" />
-                Pending dues
-              </h1>
-              {hasDues && (
-                <p
-                  aria-live="polite"
-                  className="mt-px text-muted-foreground tabular-nums md:pl-[42px]"
-                >
-                  <span className="text-lg leading-5 font-medium text-foreground md:text-[22px]">
-                    {formatRupees(dues.summary.totalDue)}
-                  </span>{" "}
-                  across {dues.summary.patients}{" "}
-                  {dues.summary.patients === 1 ? "patient" : "patients"}
-                </p>
+            <h1 className="text-[22px] leading-[26px] font-medium tracking-[-0.02em] md:flex md:items-center md:gap-3 md:text-[32px] md:leading-10 md:tracking-normal">
+              <PageIcon section="dues" />
+              Pending dues
+            </h1>
+            <Link
+              href="/payments"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-11 border-timeline-completed px-3 font-medium text-brand hover:text-brand md:hidden"
               )}
-              {!dues && !error && (
-                <Skeleton className="my-0.5 h-5 w-[210px] md:ml-[42px] md:w-[270px]" />
-              )}
-            </div>
+            >
+              <IndianRupee aria-hidden="true" className="size-4" />
+              Payments
+            </Link>
+            {hasDues && (
+              <p
+                aria-live="polite"
+                className="col-span-full text-muted-foreground tabular-nums md:mt-[9px] md:pl-[42px]"
+              >
+                <span className="text-lg leading-5 font-medium text-foreground md:text-[22px]">
+                  {formatRupees(dues.summary.totalDue)}
+                </span>{" "}
+                across {dues.summary.patients}{" "}
+                {dues.summary.patients === 1 ? "patient" : "patients"}
+              </p>
+            )}
+            {!dues && !error && (
+              <Skeleton className="col-span-full my-0.5 h-5 w-[210px] md:mt-2.5 md:ml-[42px] md:w-[270px]" />
+            )}
           </div>
 
           {hasDues && (

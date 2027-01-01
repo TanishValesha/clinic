@@ -2,80 +2,15 @@
 
 import { CalendarDays } from "lucide-react";
 import { useRef, useState } from "react";
-import type { DropdownProps } from "react-day-picker";
 
+import { DayCalendar } from "@/components/layout/day-calendar";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { shortDate, todayInIndia } from "@/lib/days";
-
-/** The calendar works with local dates, and the forms with YYYY-MM-DD. */
-function toLocalDate(day: string) {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date);
-}
-
-function toDay(date: Date) {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The calendar's month and year lists, in the app's own style. */
-function CalendarDropdown({
-  value,
-  options = [],
-  onChange,
-  "aria-label": label,
-}: DropdownProps) {
-  return (
-    <Select
-      value={String(value)}
-      onValueChange={(next) =>
-        // The calendar only reads the value from the event
-        onChange?.({
-          target: { value: next },
-        } as React.ChangeEvent<HTMLSelectElement>)
-      }
-    >
-      <SelectTrigger
-        aria-label={label}
-        className="h-10 gap-1 px-2.5 font-medium max-md:h-11"
-      >
-        <SelectValue>
-          {(current: string) =>
-            options.find((option) => String(option.value) === current)?.label
-          }
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent
-        alignItemWithTrigger={false}
-        sideOffset={6}
-        className="max-h-[min(280px,var(--available-height))]"
-      >
-        {options.map((option) => (
-          <SelectItem
-            key={option.value}
-            value={String(option.value)}
-            disabled={option.disabled}
-          >
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
+import { shortDate } from "@/lib/days";
 
 /**
  * A date chosen from a calendar. Put it in a `FormField` with the same id,
@@ -146,31 +81,13 @@ export function DateField({
         aria-label="Choose a date"
         className="max-h-(--available-height) w-auto gap-1 overflow-y-auto rounded-[14px] text-base md:text-[15px]"
       >
-        <Calendar
-          mode="single"
-          required
-          weekStartsOn={1}
-          today={toLocalDate(todayInIndia())}
-          selected={value ? toLocalDate(value) : undefined}
-          onSelect={(date: Date) => choose(toDay(date))}
-          defaultMonth={toLocalDate(value || startMonth || todayInIndia())}
-          startMonth={min ? toLocalDate(min) : undefined}
-          endMonth={max ? toLocalDate(max) : undefined}
-          disabled={[
-            ...(min ? [{ before: toLocalDate(min) }] : []),
-            ...(max ? [{ after: toLocalDate(max) }] : []),
-          ]}
-          captionLayout={pickYear ? "dropdown" : "label"}
-          reverseYears
-          components={{ Dropdown: CalendarDropdown }}
-          classNames={{
-            // Lies over the month and year lists, so only its arrows take clicks
-            nav: "pointer-events-none absolute inset-x-0 top-0 flex w-full items-center justify-between *:pointer-events-auto",
-            week: "mt-1 flex w-full",
-            today:
-              "rounded-(--cell-radius) bg-accent font-medium text-accent-foreground",
-          }}
-          className="p-0 [--cell-size:--spacing(10)] max-md:min-[360px]:[--cell-size:--spacing(11)] [&_[data-slot=button]]:text-[15px]"
+        <DayCalendar
+          value={value}
+          onChoose={choose}
+          min={min}
+          max={max}
+          startMonth={startMonth}
+          pickYear={pickYear}
         />
         {canClear && value && (
           <Button

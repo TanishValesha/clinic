@@ -32,6 +32,13 @@ export function appointmentBackLink({ from, patient }: Query): BackLink {
 export const profileFromDues = (patientId: string) =>
   `/patients/${patientId}?from=dues`;
 
+/** The Payments page of a day that isn't today. */
+export const paymentsOn = (day: string) => `/payments?date=${day}`;
+
+/** The profile, leading back to the payments of that day. */
+export const profileFromPayments = (patientId: string, day: string) =>
+  `/patients/${patientId}?from=payments&date=${day}`;
+
 /** The profile, leading back to the appointment it is opened from. */
 export function profileFromAppointment(
   id: string,
@@ -45,8 +52,17 @@ export function profileFromAppointment(
   return `${profile}?appointment=${id}${back.href === toHome.href ? "&from=home" : ""}`;
 }
 
-export function profileBackLink({ appointment, from }: Query): BackLink {
+export function profileBackLink({ appointment, from, date }: Query): BackLink {
   if (typeof appointment !== "string") {
+    if (from === "payments") {
+      return {
+        href:
+          typeof date === "string"
+            ? paymentsOn(encodeURIComponent(date))
+            : "/payments",
+        label: "Payments",
+      };
+    }
     return from === "dues" ? toDues : toPatients;
   }
 

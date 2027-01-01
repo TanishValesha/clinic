@@ -59,12 +59,18 @@ export const daysBetween = (from: string, to: string) =>
 export const startOfWeek = (day: string) =>
   addDays(day, -((toDate(day).getUTCDay() + 6) % 7));
 
+/** The day it is in India at a moment, as YYYY-MM-DD. */
+export const dayInIndia = (moment: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(moment);
+
 /** Today in India as YYYY-MM-DD. */
-export function todayInIndia() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
-}
+export const todayInIndia = () => dayInIndia(new Date());
+
+/** Whether it is a day that exists, as YYYY-MM-DD. */
+export const isDay = (text: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+  !Number.isNaN(toDate(text).getTime()) &&
+  addDays(text, 0) === text;
 
 /** "15:00:00" becomes 3:00 and pm. */
 export function clockTime(time: string) {

@@ -100,7 +100,7 @@ is neither a visit nor the next visit.
 ## Not designed or not built
 
 These controls show "isn't available yet": Billing, Dues, Reports, Growth, More,
-Notifications, Settings, Import and Collect. Search the code for
+Notifications, Settings and Import. Search the code for
 `notAvailable(`.
 
 ## Before real patient data

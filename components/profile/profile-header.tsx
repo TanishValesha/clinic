@@ -185,12 +185,15 @@ function Identity({ patient }: { patient: PatientRecord }) {
 export function ProfileHeader({
   patient,
   back,
+  dues,
   onEdit,
   onBook,
   children,
 }: {
   patient: PatientRecord;
   back: BackLink;
+  /** For phones and tablets, which have no room for it beside the visits. */
+  dues: React.ReactNode;
   onEdit: () => void;
   onBook: () => void;
   children: React.ReactNode;
@@ -198,7 +201,10 @@ export function ProfileHeader({
   return (
     <>
       <PhoneTopBar back={back}>
-        <EditButton onEdit={onEdit} />
+        <div className="flex gap-2">
+          {dues}
+          <EditButton onEdit={onEdit} />
+        </div>
       </PhoneTopBar>
 
       <div className="flex flex-col gap-[18px] border-b bg-muted px-4 pt-4 pb-2.5 md:gap-3.5 md:px-7 md:py-3.5">
@@ -206,6 +212,7 @@ export function ProfileHeader({
         <div className="flex items-center gap-3.5 md:gap-[18px]">
           <Identity patient={patient} />
           <div className="flex gap-2 max-md:hidden">
+            <div className="lg:hidden">{dues}</div>
             <WhatsAppLink patient={patient} className="pr-4 pl-[13px]" />
             <CallLink patient={patient} className="pr-4 pl-[13px]" />
             <EditButton onEdit={onEdit} />

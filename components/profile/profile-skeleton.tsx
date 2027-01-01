@@ -71,6 +71,25 @@ export function VisitsSkeleton() {
   );
 }
 
+/** The details, before it is known whether the dues go above them. */
+export function DetailsSkeleton() {
+  return (
+    <section aria-label="Details" className="flex flex-col gap-3.5">
+      <h2 className="text-lg leading-6 font-medium">Details</h2>
+      <dl className={detailsStyle}>
+        {detailNames.map((name) => (
+          <div key={name} className="contents">
+            <dt className="text-sm leading-5 text-muted-foreground">{name}</dt>
+            <dd>
+              <Skeleton className="my-0.5 h-4 w-28" />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 /** The profile before the patient has loaded, with everything in its place. */
 export function ProfileSkeleton({
   back,
@@ -104,26 +123,7 @@ export function ProfileSkeleton({
         <PathSkeleton />
       </div>
 
-      <ProfileColumns
-        main={<VisitsSkeleton />}
-        aside={
-          <section aria-label="Details" className="flex flex-col gap-3.5">
-            <h2 className="text-lg leading-6 font-medium">Details</h2>
-            <dl className={detailsStyle}>
-              {detailNames.map((name) => (
-                <div key={name} className="contents">
-                  <dt className="text-sm leading-5 text-muted-foreground">
-                    {name}
-                  </dt>
-                  <dd>
-                    <Skeleton className="my-0.5 h-4 w-28" />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        }
-      />
+      <ProfileColumns main={<VisitsSkeleton />} aside={<DetailsSkeleton />} />
 
       <PhoneActionBar>
         <Skeleton className="h-11 flex-1 rounded-lg" />

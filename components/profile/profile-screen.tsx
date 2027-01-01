@@ -11,6 +11,8 @@ import {
 import { LoadProblem } from "@/components/layout/load-problem";
 import { EditPatientWindow } from "@/components/patients/edit-patient-window";
 import { VisitPath } from "@/components/patients/visit-path";
+import { RecordPaymentWindow } from "@/components/payments/record-payment-window";
+import { DuesButton, PendingDues } from "@/components/profile/pending-dues";
 import { ProfileAppointments } from "@/components/profile/profile-appointments";
 import {
   ProfileDetails,
@@ -27,6 +29,7 @@ import {
   ProfileFrame,
 } from "@/components/profile/profile-layout";
 import {
+  DetailsSkeleton,
   PathSkeleton,
   ProfileSkeleton,
   VisitsSkeleton,
@@ -61,6 +64,7 @@ import {
   type PatientRecord,
   updatePatient,
 } from "@/lib/patients";
+import { fetchAccount, type PatientAccount } from "@/lib/payments";
 import { formatTime } from "@/lib/times";
 
 function LoadError({
@@ -114,6 +118,7 @@ const describeVisit = (visit: Appointment, today: string) =>
 function Profile({
   patient,
   visits: { data: appointments, error, retry: reload },
+  account,
   today,
   back,
   onChange,
@@ -121,6 +126,7 @@ function Profile({
 }: {
   patient: PatientRecord;
   visits: { data: Appointment[] | null; error: unknown; retry: () => void };
+  account: { data: PatientAccount | null; error: unknown; retry: () => void };
   today: string;
   back: BackLink;
   /** Shows what has changed, after or while it is saved. */
@@ -130,6 +136,9 @@ function Profile({
 }) {
   const [editing, setEditing] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
+  const [collecting, setCollecting] = useState(false);
+  /** Counts the times it was opened, so that each payment starts new. */
+  const [paymentCount, setPaymentCount] = useState(0);
   const [savingOptOut, setSavingOptOut] = useState(false);
   /** Null for the latest visit, also when there is a newer one later. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -147,6 +156,15 @@ function Profile({
       setSavingOptOut(false);
     }
   }
+
+  const dues = {
+    account,
+    patientName: patient.name,
+    onCollect: () => {
+      setPaymentCount((count) => count + 1);
+      setCollecting(true);
+    },
+  };
 
   let path: React.ReactNode;
   let main: React.ReactNode;
@@ -237,6 +255,7 @@ function Profile({
       <ProfileHeader
         patient={patient}
         back={back}
+        dues={<DuesButton {...dues} />}
         onEdit={() => setEditing(true)}
         onBook={() => onBook()}
       >
@@ -246,16 +265,33 @@ function Profile({
         main={main}
         aside={
           <>
-            <ProfileDetails
-              patient={patient}
-              savingOptOut={savingOptOut}
-              onOptOut={saveOptOut}
-            />
+            {/* Together, or the dues would push the details down later */}
+            {account.data || account.error ? (
+              <div className="flex flex-col gap-6">
+                <PendingDues {...dues} today={today} />
+                <ProfileDetails
+                  patient={patient}
+                  savingOptOut={savingOptOut}
+                  onOptOut={saveOptOut}
+                />
+              </div>
+            ) : (
+              <DetailsSkeleton />
+            )}
             {treatments}
           </>
         }
       />
 
+      {paymentCount > 0 && (
+        <RecordPaymentWindow
+          key={paymentCount}
+          patient={patient}
+          open={collecting}
+          onClose={() => setCollecting(false)}
+          onChanged={account.retry}
+        />
+      )}
       <EditPatientWindow
         patient={patient}
         open={editing}
@@ -279,6 +315,7 @@ export function ProfileScreen({ id, back }: { id: string; back: BackLink }) {
     update,
   } = useLoad(id, (signal) => fetchPatient(id, signal));
   const visits = useLoad(id, (signal) => fetchPatientAppointments(id, signal));
+  const account = useLoad(id, (signal) => fetchAccount(id, signal));
 
   if (error) {
     return (
@@ -301,6 +338,7 @@ export function ProfileScreen({ id, back }: { id: string; back: BackLink }) {
           <Profile
             patient={patient}
             visits={visits}
+            account={account}
             today={today}
             back={back}
             onChange={(change) =>
